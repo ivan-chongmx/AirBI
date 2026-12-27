@@ -20,7 +20,7 @@ The data needs Python 3.9 or later and no packages. Run these from the repo root
 - `python data/prepare.py` downloads the source, checks it and rewrites the CSV files in `data/`.
 - `python -m unittest discover data` runs the data tests.
 
-The report is built by hand in Power BI Desktop. Do the short `docs/test-map.md` first, then follow `docs/build-report.md`. Nobody has clicked through either one yet.
+The report is built by hand in Power BI Desktop. The map test in `docs/test-map.md` passed. Follow `docs/build-report.md` and save the project as `report/AirBI.pbip`. Nobody has clicked through that guide yet.
 
 Two scripts make files for the report. Each needs Node, and `npm ci` in its own folder first:
 
@@ -72,25 +72,26 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 - Let Ivan test each step before starting the next.
 - Never open `.env` files. Ask before creating anything that costs money.
 
+## Next step
+
+Issue #7: Ivan builds the full report. After sections 1 to 3 of `docs/build-report.md`, check the column types and links in the saved files before he adds the formulas. Then come the final check (#10) and the video (#11). Issue #19 waits until after the video.
+
 ## Known problems
 
 - The page can't click inside the report. It can only send commands through `powerbi-client`.
-- Sign-in and Power BI loading have not been tried with a real account yet.
 - MSAL can't tell when the sign-in window is closed. The page asks the person to select the button again.
 - `npm run build` copies the IDs from `.env.local` into `dist/`. Don't publish that build.
-- The Swipe thresholds are first guesses for fingertips and have not been tried with a real hand. Ivan tried the Poses and voice, and they work well.
-- The zoom has not been tried with the real Power BI report. Check that the page fills the frame with no grey margin and that the chart is sharp.
-- The team filter has not been tried with the real Power BI report. Check that the charts change, that a reset brings all teams back, and what happens when the column is missing.
+- Ivan tried the finger Swipes, the Poses and voice, and is happy with them. The 9 out of 10 count and the two-minute test for accidental Commands are still to do in issue #10.
+- Ivan tried sign-in, page changes, the zoom, the team filter and the Shape map on the page with a small test report, and they work. Check them again with the full report.
 - A team slicer on a page combines with the team filter. If they name different teams, the page is empty. A reset doesn't clear the slicer.
 - A team that is not in the report's data is accepted by the filter and may leave the page empty. The simple test report only has Brazil, Germany, Italy and Argentina.
-- Voice has not been tried with a real voice. Speech recognition may write a team name as another word, such as "whales" for Wales.
+- Speech recognition may write a team name as another word, such as "whales" for Wales.
 - Words said while Chrome starts the next speech session after silence are lost.
 - Only one tab can listen at a time. Starting voice in a second tab may stop the first.
 - A hand that rests as a closed fist for half a second counts as a reset.
 - Moving a hand out of view sideways and fast counts as a Swipe.
 - A Swipe now needs less travel than the first version did, so talking with open hands may change the page. Raise `distance` in `src/controls.ts` if it does.
 - MediaPipe writes "INFO: Created TensorFlow Lite XNNPACK delegate for CPU" to the console as an error. It is harmless.
-- Microsoft's pages don't say whether Shape map works in a report embedded in our page. Test that before building the full report. The fallback is Azure Maps, in `docs/test-map.md`.
 - The Fabric trial ends around 25 February 2027. After that, viewing the report needs a paid licence.
 
 ## Agent skills
