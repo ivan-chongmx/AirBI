@@ -1,5 +1,33 @@
 # AirBI
 
+A web page that shows a Power BI report about the World Cup and lets a person control it with hand gestures, voice, or both. The main result is a 60 to 90 second demo video. The spec is the GitHub issue titled "Spec: control a World Cup Power BI report by gesture and voice".
+
+## Run
+
+Nothing to run yet.
+
+## Key decisions
+
+- Power BI "embed for your organization" (user owns data). Every viewer needs access to the report, so this can't be the public demo.
+- MediaPipe has no swipe gesture. Our control logic detects swipes from hand positions.
+- Voice uses the browser's speech recognition, not Azure. It is free and needs no key.
+- Gestures and voice must each work without the other.
+- The Power BI workspace is named `AirBI`.
+- Data is `martj42/international_results` (CC0), cut down to World Cup matches.
+- The public demo on GitHub Pages is planned after the video.
+
+## Working rules
+
+- Check current documentation before writing library or Power BI code.
+- Ivan builds the report in Power BI Desktop. Give detailed, click-by-click steps and explain each formula.
+- Let Ivan test each step before starting the next.
+- Never open `.env` files. Ask before creating anything that costs money.
+
+## Known problems
+
+- The page can't click inside the report. It can only send commands through `powerbi-client`.
+- The Fabric trial ends around 25 February 2027. After that, viewing the report needs a paid licence.
+
 ## Agent skills
 
 ### Issue tracker
