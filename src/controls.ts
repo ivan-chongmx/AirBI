@@ -1,12 +1,18 @@
-import { movePage, type Report } from "./report";
+import { movePage, nextTeam, type Report } from "./report";
 
 /** The Poses that start a Command, as they are shown on screen. */
-export type Pose = "Victory sign";
+export type Pose = "Victory sign" | "Point up" | "Closed fist";
 
 /** How the page shows the Report. */
 export interface View {
   /** True while the main chart fills the Report's part of the page. It stays the same when the page changes. */
   zoomed: boolean;
+}
+
+/** Clears the team and the zoom. The page stays the same. */
+export function reset(report: Report, view: View): Promise<void> {
+  view.zoomed = false;
+  return report.showTeam(undefined);
 }
 
 /**
@@ -66,13 +72,21 @@ export function createControls(
   /** The Pose being held. `start` is where and when the current half second began. */
   let held: { pose: Pose; start: HandReading; missedMs: number; used: boolean } | undefined;
 
+  const poseCommands: Record<Pose, () => Promise<void>> = {
+    "Victory sign": async () => {
+      view.zoomed = !view.zoomed;
+    },
+    "Point up": () => nextTeam(report),
+    "Closed fist": () => reset(report, view),
+  };
+
   function pause(time: number) {
     trail = [];
     ignoreUntil = pauseUntil = time + pauseMs;
   }
 
-  /** Returns true when the Pose has now been held for long enough. One held Pose returns true once. */
-  function readPose(hand: HandReading, sinceLast: number): boolean {
+  /** Returns the Pose when it has now been held for long enough. One held Pose is returned once. */
+  function readPose(hand: HandReading, sinceLast: number): Pose | undefined {
     const { time, pose } = hand;
     if (held) {
       if (pose !== held.pose) held.missedMs += sinceLast;
@@ -80,17 +94,18 @@ export function createControls(
       const limit = held.used ? hold.releaseMs : hold.missedMs;
       if (held.missedMs > limit || sinceLast > limit) held = undefined;
     }
-    if (!pose) return false;
+    if (!pose) return;
     held ??= { pose, start: hand, missedMs: 0, used: false };
-    if (pose !== held.pose) return false;
+    if (pose !== held.pose) return;
     const moved = Math.hypot(hand.x - held.start.x, hand.y - held.start.y) > hold.distance;
     if (time < pauseUntil || moved) {
       held.start = hand;
       held.missedMs = 0;
     }
-    if (held.used || time - held.start.time < hold.ms) return false;
+    if (held.used || time - held.start.time < hold.ms) return;
     held.missedMs = 0;
-    return (held.used = true);
+    held.used = true;
+    return pose;
   }
 
   return {
@@ -105,10 +120,10 @@ export function createControls(
         ignoreUntil = Math.max(ignoreUntil, time + swipe.settleMs);
       }
 
-      if (readPose(hand, sinceLast)) {
+      const pose = readPose(hand, sinceLast);
+      if (pose) {
         pause(time);
-        view.zoomed = !view.zoomed;
-        onGesture("Victory sign", Promise.resolve());
+        onGesture(pose, poseCommands[pose]());
         return;
       }
       // A hand that still holds a used Pose is on its way out, so its movement is not a Swipe.

@@ -1,8 +1,8 @@
 import "./style.css";
 import { cameraProblem, startCamera } from "./camera";
-import { createControls, type View } from "./controls";
+import { createControls, reset, type View } from "./controls";
 import { loadPowerBiReport } from "./power-bi-report";
-import { movePage, type Report } from "./report";
+import { movePage, nextTeam, type Report } from "./report";
 import { readSettings } from "./settings";
 import { createSignIn, signInProblem, wasReplaced } from "./sign-in";
 import { loadStandInReport } from "./stand-in-report";
@@ -12,8 +12,9 @@ const container = byId("report-frame");
 const signInButton = byId("sign-in") as HTMLButtonElement;
 const previousButton = byId("previous") as HTMLButtonElement;
 const nextButton = byId("next") as HTMLButtonElement;
-
+const teamButton = byId("next-team") as HTMLButtonElement;
 const zoomButton = byId("zoom") as HTMLButtonElement;
+const resetButton = byId("reset") as HTMLButtonElement;
 
 const cameraButton = byId("camera") as HTMLButtonElement;
 const cameraPicture = byId("camera-picture");
@@ -40,25 +41,35 @@ function showPageNumber() {
   showStatus(`Page ${report.currentPage + 1} of ${report.pages.length}: ${report.pages[report.currentPage]}`);
 }
 
+const showTeam = (team: string | undefined) => (byId("team").textContent = team ?? "All teams");
+
 function useReport(loaded: Report | undefined) {
   report = loaded;
   controls = loaded && createControls(loaded, view, showGesture);
-  previousButton.disabled = nextButton.disabled = zoomButton.disabled = !loaded;
+  for (const button of [previousButton, nextButton, teamButton, zoomButton, resetButton]) button.disabled = !loaded;
   showPageNumber();
+  // A new report starts without a team, whatever was chosen in the last one.
+  byId("team").textContent = loaded ? "All teams" : "";
 }
 
 async function showResult(command: Promise<void>) {
+  const commanded = report;
   try {
     await command;
     showProblem("");
   } catch (error) {
     console.error(error);
-    showProblem("The page did not change. Try again.");
+    // A command to a report that was loaded again has failed with the old report.
+    if (report !== commanded) return;
+    // Power BI rejects a page change with a plain object. Errors from our own code have a message to show.
+    showProblem(error instanceof Error ? error.message : "The page did not change. Try again.");
   }
 }
 previousButton.addEventListener("click", () => report && showResult(movePage(report, -1)));
 nextButton.addEventListener("click", () => report && showResult(movePage(report, 1)));
+teamButton.addEventListener("click", () => report && showResult(nextTeam(report)));
 zoomButton.addEventListener("click", () => (view.zoomed = !view.zoomed));
+resetButton.addEventListener("click", () => report && showResult(reset(report, view)));
 
 let gestureTimer: ReturnType<typeof setTimeout>;
 function showGesture(gesture: string, command: Promise<void>) {
@@ -133,6 +144,7 @@ async function startPowerBi() {
           return token;
         },
         onPageChange: showPageNumber,
+        onTeamChange: showTeam,
         onError: showProblem,
       });
       useReport(loaded);
@@ -172,7 +184,7 @@ async function startPowerBi() {
 
 if (new URLSearchParams(location.search).has("standin")) {
   byId("stand-in-notice").hidden = false;
-  useReport(loadStandInReport(container, showPageNumber));
+  useReport(loadStandInReport(container, showPageNumber, showTeam));
 } else {
   startPowerBi().catch((error) => {
     console.error(error);
