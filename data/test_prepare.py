@@ -66,6 +66,7 @@ class SavedFiles(unittest.TestCase):
     def test_known_scorers(self):
         scored = [g["Scorer"] for g in read("Goals") if g["OwnGoal"] == "FALSE"]
         self.assertEqual((scored.count("Miroslav Klose"), scored.count("Gerd Müller")), (16, 14))
+        self.assertEqual((scored.count("Pelé"), scored.count("Leônidas da Silva"), scored.count("Leônidas")), (12, 8, 0))
 
     def test_step_order(self):
         winners = sorted((t for t in read("Teams") if t["IsWinner"] == "TRUE"), key=lambda t: int(t["StepOrder"]))

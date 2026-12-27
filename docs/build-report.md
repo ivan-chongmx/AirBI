@@ -271,8 +271,10 @@ The source records stoppage time goals as minute 45 or 90. That is part of the r
 | Ronaldo | 15 |
 | Gerd Müller | 14 |
 | Harry Kane | 14 |
+| Just Fontaine | 13 |
+| Pelé | 12 |
 
-The chart has 11 bars because four players tie for eighth place with 11 goals.
+The chart has 11 bars because three players tie for ninth place with 11 goals.
 
 | Minutes | All Goals |
 |---|---|

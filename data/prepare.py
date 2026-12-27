@@ -13,6 +13,11 @@ HERE = Path(__file__).parent
 COMMIT = "ca84241bb3eed854a1956a2fab442fe4daad40dd"
 SOURCE = f"https://raw.githubusercontent.com/martj42/international_results/{COMMIT}/"
 WINNERS = ["Brazil", "Germany", "Italy", "Argentina", "France", "Uruguay", "Spain", "England"]
+# The source has these two wrong. data/README.md says how we know.
+SCORER_FIXES = {
+    ("1958-06-24", "Didi", "52"): "Pelé",
+    ("1934-05-27", "Leônidas", "55"): "Leônidas da Silva",
+}
 
 
 def download(name):
@@ -62,7 +67,7 @@ def build(results, goalscorers, shootouts):
         # The source already credits an own goal to the team that gained it.
         "Team": g["team"],
         "Opponent": g["away_team"] if g["team"] == g["home_team"] else g["home_team"],
-        "Scorer": g["scorer"],
+        "Scorer": SCORER_FIXES.get((g["date"], g["scorer"], g["minute"]), g["scorer"]),
         "Minute": int(g["minute"]),
         "MinuteBand": minute_band(int(g["minute"]))[0],
         "MinuteBandOrder": minute_band(int(g["minute"]))[1],

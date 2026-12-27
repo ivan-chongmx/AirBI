@@ -36,6 +36,7 @@ The CSV files are in the repo, so Power BI doesn't need Python.
 - **Penalty shootouts count as draws.** The score includes extra time and leaves out the shootout. `Result` is `Draw`, and `Shootout` is `Won` or `Lost`. `Shootout` is blank when there was none.
 - **Own goals count for the team that gained them.** `Team` is that team and `Opponent` is the scorer's team. `OwnGoal` is `TRUE`, so leave those rows out when you count a player's goals.
 - **Stoppage time has no minutes of its own.** The source records a goal at 45+2 as 45 and one at 90+4 as 90. Bands `31 to 45` and `76 to 90` therefore include stoppage time. Minutes 91 to 120 are extra time.
+- **Two scorers are corrected.** The source gives Didi the 52nd minute goal in Brazil v France in 1958. It was the first of Pelé's three goals in that match, so he has 12 World Cup goals. The source also lists Leônidas under two names. The script joins them, which gives him 8 goals. Both totals match [Wikipedia's list of top scorers](https://en.wikipedia.org/wiki/List_of_FIFA_World_Cup_top_goalscorers).
 - **Assists are left out** because the source doesn't have all of them.
 
 ## Team names
