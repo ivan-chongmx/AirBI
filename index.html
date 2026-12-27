@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AirBI</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main id="report" aria-label="Report"></main>
+    <aside aria-label="Controls">
+      <h1>AirBI</h1>
+      <p id="stand-in-notice" hidden>Stand-in report. This is not Power BI.</p>
+      <button id="sign-in" type="button" hidden>Sign in with Microsoft</button>
+      <button id="previous" type="button" disabled>Previous page</button>
+      <button id="next" type="button" disabled>Next page</button>
+      <p id="status" role="status"></p>
+      <p id="problem" role="alert"></p>
+    </aside>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
