@@ -33,7 +33,15 @@ test("a failed connection says to check the internet", async () => {
   await expect(load()).rejects.toThrow(/internet connection/);
 });
 
-test("skips hidden pages, starts on the open page and follows the mouse", async () => {
+test("a failed load removes the report that was there before", async () => {
+  const reset = vi.spyOn(service.Service.prototype, "reset");
+  vi.stubGlobal("fetch", async () => new Response("", { status: 500 }));
+  await expect(load()).rejects.toThrow();
+  expect(reset).toHaveBeenCalled();
+});
+
+/** Pages a, b and c, with a hidden page after a. Page b is open. */
+function embedPages() {
   vi.stubGlobal("fetch", async () => Response.json({ embedUrl: "https://app.powerbi.com/reportEmbed" }));
   const page = (name: string, visibility: number, isActive = false) => ({
     name,
@@ -52,17 +60,53 @@ test("skips hidden pages, starts on the open page and follows the mouse", async 
     off: (name: string) => handlers.delete(name),
     getPages: async () => pages,
   } as unknown as Embed);
+  const changeTo = (name: string) => handlers.get("pageChanged")!({ detail: { newPage: { name } } });
+  return { pages, changeTo };
+}
 
+test("skips hidden pages, starts on the open page and follows the mouse", async () => {
+  const { pages, changeTo } = embedPages();
   const report = await load();
   expect(report.pages).toEqual(["Page a", "Page b", "Page c"]);
   expect(report.currentPage).toBe(1);
 
-  handlers.get("pageChanged")!({ detail: { newPage: { name: "a" } } });
+  changeTo("a");
   expect(report.currentPage).toBe(0);
-  handlers.get("pageChanged")!({ detail: { newPage: { name: "hidden" } } });
+  changeTo("hidden");
   expect(report.currentPage).toBe(0);
 
   await report.showPage(2);
   expect(pages[3].setActive).toHaveBeenCalledOnce();
   expect(report.currentPage).toBe(2);
+});
+
+test("a late event from an earlier click does not undo a newer click", async () => {
+  const { changeTo } = embedPages();
+  const report = await load();
+  changeTo("a");
+
+  const first = report.showPage(1);
+  const second = report.showPage(2);
+  changeTo("b");
+  expect(report.currentPage).toBe(2);
+  changeTo("c");
+  await Promise.all([first, second]);
+  expect(report.currentPage).toBe(2);
+
+  changeTo("a");
+  expect(report.currentPage).toBe(0);
+});
+
+test("a failed page change goes back to the page that Power BI shows", async () => {
+  const { pages, changeTo } = embedPages();
+  pages[3].setActive.mockRejectedValue(new Error("no"));
+  const report = await load();
+  changeTo("a");
+
+  const first = report.showPage(1);
+  const second = report.showPage(2);
+  changeTo("b");
+  await first;
+  await expect(second).rejects.toThrow("no");
+  expect(report.currentPage).toBe(1);
 });

@@ -59,7 +59,8 @@ async function startPowerBi() {
       const loaded = await loadPowerBiReport(container, settings, {
         accessToken,
         refreshToken: async () => {
-          const token = await signIn.getTokenSilently();
+          // MSAL's saved token may be the one that is about to expire.
+          const token = await signIn.getTokenSilently(true);
           if (!token) {
             showProblem("Your sign-in is about to end. Sign in again to keep using the report.");
             askToSignIn("Sign in again");

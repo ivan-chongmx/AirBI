@@ -1,6 +1,27 @@
-import { AuthError, BrowserAuthError } from "@azure/msal-browser";
-import { expect, test } from "vitest";
-import { signInProblem } from "./sign-in";
+// @vitest-environment jsdom
+import { AuthError, BrowserAuthError, PublicClientApplication, type AccountInfo } from "@azure/msal-browser";
+import { expect, test, vi } from "vitest";
+import { createSignIn, signInProblem } from "./sign-in";
+
+test("silent sign-in uses the account chosen last and can ask for a new token", async () => {
+  const account = (username: string) => ({ username }) as AccountInfo;
+  const app = PublicClientApplication.prototype;
+  let active: AccountInfo | null = null;
+  vi.spyOn(app, "initialize").mockResolvedValue();
+  vi.spyOn(app, "getAllAccounts").mockReturnValue([account("first"), account("second")]);
+  vi.spyOn(app, "setActiveAccount").mockImplementation((chosen) => void (active = chosen));
+  vi.spyOn(app, "getActiveAccount").mockImplementation(() => active);
+  vi.spyOn(app, "loginPopup").mockResolvedValue({ accessToken: "a", account: account("second") } as never);
+  const silent = vi.spyOn(app, "acquireTokenSilent").mockResolvedValue({ accessToken: "b" } as never);
+
+  const id = "11111111-2222-3333-4444-555555555555";
+  const signIn = await createSignIn({ tenantId: id, clientId: id, workspaceId: id, reportId: id });
+  await signIn.openWindow();
+  await signIn.getTokenSilently(true);
+  expect(silent).toHaveBeenCalledWith(
+    expect.objectContaining({ account: account("second"), forceRefresh: true }),
+  );
+});
 
 test.each([
   [new BrowserAuthError("popup_window_error", ""), /blocked the sign-in window/],

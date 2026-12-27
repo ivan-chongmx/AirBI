@@ -17,11 +17,11 @@ export async function createSignIn({ clientId, tenantId }: Settings) {
 
   return {
     /** Returns null when the person has to sign in through the window. */
-    async getTokenSilently(): Promise<string | null> {
-      const account = app.getAllAccounts()[0];
+    async getTokenSilently(forceRefresh = false): Promise<string | null> {
+      const account = app.getActiveAccount();
       if (!account) return null;
       try {
-        return (await app.acquireTokenSilent({ scopes, account })).accessToken;
+        return (await app.acquireTokenSilent({ scopes, account, forceRefresh })).accessToken;
       } catch (error) {
         console.warn("Silent sign-in failed", error);
         return null;
@@ -35,6 +35,7 @@ export async function createSignIn({ clientId, tenantId }: Settings) {
         prompt: "select_account",
         overrideInteractionInProgress: true,
       });
+      app.setActiveAccount(result.account);
       return result.accessToken;
     },
   };

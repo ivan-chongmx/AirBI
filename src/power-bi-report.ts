@@ -18,9 +18,9 @@ export async function loadPowerBiReport(
   settings: Settings,
   { accessToken, refreshToken, onPageChange, onError }: Options,
 ): Promise<Report> {
+  powerbi.reset(container);
   const embedUrl = await getEmbedUrl(settings, accessToken);
 
-  powerbi.reset(container);
   const embedded = powerbi.embed(container, {
     type: "report",
     id: settings.reportId,
@@ -47,11 +47,16 @@ export async function loadPowerBiReport(
     (page) => page.visibility !== models.SectionVisibility.HiddenInViewMode,
   );
   let currentPage = Math.max(0, pages.findIndex((page) => page.isActive));
+  let shownPage = currentPage;
+  let requestedPage: number | undefined;
 
   embedded.on<{ newPage: Page }>("pageChanged", ({ detail }) => {
     const index = pages.findIndex((page) => page.name === detail.newPage.name);
     // A hidden page, such as a drill-through page, keeps the last visible position.
     if (index === -1) return;
+    shownPage = index;
+    // An event from an earlier click must not undo a newer one.
+    if (requestedPage !== undefined && requestedPage !== index) return;
     currentPage = index;
     onPageChange();
   });
@@ -62,14 +67,18 @@ export async function loadPowerBiReport(
       return currentPage;
     },
     async showPage(index) {
-      const previous = currentPage;
       // Set before the page has changed, so that two quick clicks move two pages.
-      currentPage = index;
+      currentPage = requestedPage = index;
       try {
         await pages[index].setActive();
       } catch (error) {
-        currentPage = previous;
+        if (requestedPage === index) {
+          currentPage = shownPage;
+          onPageChange();
+        }
         throw error;
+      } finally {
+        if (requestedPage === index) requestedPage = undefined;
       }
     },
   };
