@@ -180,6 +180,21 @@ test("a pose that flickers for two frames is still one held pose", () => {
   expect(gestures).toEqual(["Victory sign"]);
 });
 
+test("an open palm that is misread as a victory sign now and then does nothing", () => {
+  for (let i = 0; i < 20; i++) {
+    holdVictory(33);
+    holdHand(right, 200);
+  }
+  expect(gestures).toEqual([]);
+});
+
+test.each([15, 30, 60])("a used pose that is misread for 0.4 seconds does not count again at %i frames per second", (framesPerSecond) => {
+  holdVictory(2000, framesPerSecond);
+  holdHand(right, 400, framesPerSecond);
+  holdVictory(2000, framesPerSecond);
+  expect(gestures).toEqual(["Victory sign"]);
+});
+
 test("a pose held while the camera loses the hand for a moment is still one held pose", () => {
   holdVictory(2000);
   time += 150;
@@ -229,6 +244,16 @@ test("taking a held pose away sideways does not change the page", () => {
   holdVictory(3000);
   moveHand(right, left, 300, 30, "Victory sign");
   expect(gestures).toEqual(["Victory sign"]);
+});
+
+test("a misread open palm after a zoom does not block the next swipe", () => {
+  holdVictory(700);
+  for (let i = 0; i < 9; i++) {
+    holdHand(right, 200);
+    holdVictory(33);
+  }
+  moveHand(right, left, 300);
+  expect(gestures).toEqual(["Victory sign", "Swipe left"]);
 });
 
 test("the zoom stays when the page changes", () => {

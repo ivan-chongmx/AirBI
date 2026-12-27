@@ -42,8 +42,10 @@ const swipe = {
 const hold = {
   /** How long a Pose must be held. */
   ms: 500,
-  /** A Pose that is missing for longer than this has been released. */
-  releaseMs: 250,
+  /** The Pose may be missing for this long in total during the hold. More than that is a misread hand. */
+  missedMs: 200,
+  /** A used Pose that is missing for longer than this has been released. Frames that show it again count against that. */
+  releaseMs: 500,
   /** The hand must stay within this distance, in picture heights. Moving further starts the hold again. */
   distance: 0.15,
 };
@@ -62,7 +64,7 @@ export function createControls(
   let ignoreUntil = 0;
   let pauseUntil = 0;
   /** The Pose being held. `start` is where and when the current half second began. */
-  let held: { pose: Pose; start: HandReading; seenAt: number; used: boolean } | undefined;
+  let held: { pose: Pose; start: HandReading; missedMs: number; used: boolean } | undefined;
 
   function pause(time: number) {
     trail = [];
@@ -70,16 +72,24 @@ export function createControls(
   }
 
   /** Returns true when the Pose has now been held for long enough. One held Pose returns true once. */
-  function readPose(hand: HandReading): boolean {
+  function readPose(hand: HandReading, sinceLast: number): boolean {
     const { time, pose } = hand;
-    if (held && time - held.seenAt > hold.releaseMs) held = undefined;
+    if (held) {
+      if (pose !== held.pose) held.missedMs += sinceLast;
+      else if (held.used) held.missedMs = Math.max(0, held.missedMs - sinceLast);
+      const limit = held.used ? hold.releaseMs : hold.missedMs;
+      if (held.missedMs > limit || sinceLast > limit) held = undefined;
+    }
     if (!pose) return false;
-    held ??= { pose, start: hand, seenAt: time, used: false };
+    held ??= { pose, start: hand, missedMs: 0, used: false };
     if (pose !== held.pose) return false;
-    held.seenAt = time;
     const moved = Math.hypot(hand.x - held.start.x, hand.y - held.start.y) > hold.distance;
-    if (time < pauseUntil || moved) held.start = hand;
+    if (time < pauseUntil || moved) {
+      held.start = hand;
+      held.missedMs = 0;
+    }
     if (held.used || time - held.start.time < hold.ms) return false;
+    held.missedMs = 0;
     return (held.used = true);
   }
 
@@ -95,7 +105,7 @@ export function createControls(
         ignoreUntil = Math.max(ignoreUntil, time + swipe.settleMs);
       }
 
-      if (readPose(hand)) {
+      if (readPose(hand, sinceLast)) {
         pause(time);
         view.zoomed = !view.zoomed;
         onGesture("Victory sign", Promise.resolve());

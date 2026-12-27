@@ -18,7 +18,8 @@ body {
 
 #report {
   min-width: 0;
-  overflow: hidden;
+  /* Not hidden, because then keyboard focus on a cut-off part of the report scrolls the main chart out of place. */
+  overflow: clip;
   background: #fff;
   position: relative;
   container-type: size;
