@@ -1,6 +1,6 @@
 import "./style.css";
 import { cameraProblem, startCamera } from "./camera";
-import { createControls } from "./controls";
+import { createControls, type View } from "./controls";
 import { loadPowerBiReport } from "./power-bi-report";
 import { movePage, type Report } from "./report";
 import { readSettings } from "./settings";
@@ -8,16 +8,28 @@ import { createSignIn, signInProblem, wasReplaced } from "./sign-in";
 import { loadStandInReport } from "./stand-in-report";
 
 const byId = (id: string) => document.getElementById(id)!;
-const container = byId("report");
+const container = byId("report-frame");
 const signInButton = byId("sign-in") as HTMLButtonElement;
 const previousButton = byId("previous") as HTMLButtonElement;
 const nextButton = byId("next") as HTMLButtonElement;
+
+const zoomButton = byId("zoom") as HTMLButtonElement;
 
 const cameraButton = byId("camera") as HTMLButtonElement;
 const cameraPicture = byId("camera-picture");
 
 let report: Report | undefined;
 let controls: ReturnType<typeof createControls> | undefined;
+
+const view: View = {
+  get zoomed() {
+    return container.classList.contains("zoomed");
+  },
+  set zoomed(zoomed) {
+    container.classList.toggle("zoomed", zoomed);
+    zoomButton.textContent = zoomed ? "Zoom out" : "Zoom in";
+  },
+};
 
 const showStatus = (text: string) => (byId("status").textContent = text);
 const showProblem = (text: string) => (byId("problem").textContent = text);
@@ -30,8 +42,8 @@ function showPageNumber() {
 
 function useReport(loaded: Report | undefined) {
   report = loaded;
-  controls = loaded && createControls(loaded, showGesture);
-  previousButton.disabled = nextButton.disabled = !loaded;
+  controls = loaded && createControls(loaded, view, showGesture);
+  previousButton.disabled = nextButton.disabled = zoomButton.disabled = !loaded;
   showPageNumber();
 }
 
@@ -46,6 +58,7 @@ async function showResult(command: Promise<void>) {
 }
 previousButton.addEventListener("click", () => report && showResult(movePage(report, -1)));
 nextButton.addEventListener("click", () => report && showResult(movePage(report, 1)));
+zoomButton.addEventListener("click", () => (view.zoomed = !view.zoomed));
 
 let gestureTimer: ReturnType<typeof setTimeout>;
 function showGesture(gesture: string, command: Promise<void>) {

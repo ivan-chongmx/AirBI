@@ -20,9 +20,43 @@ body {
   min-width: 0;
   overflow: hidden;
   background: #fff;
+  position: relative;
+  container-type: size;
+}
+
+/*
+ * The frame always has the shape of the report page, 1280 by 720, so Power BI adds no empty space inside it.
+ * --x, --y, --w and --h are the part of the page to show, in page units. That part is as large as fits, in the middle.
+ * The frame changes size instead of using transform: scale(), which blurs drawings made on a canvas.
+ */
+#report-frame {
+  --x: 0;
+  --y: 0;
+  --w: 1280;
+  --h: 720;
+  --unit: min(100cqw / var(--w), 100cqh / var(--h));
+  position: absolute;
+  width: calc(1280 * var(--unit));
+  height: calc(720 * var(--unit));
+  left: calc(50cqw - (var(--x) + var(--w) / 2) * var(--unit));
+  top: calc(50cqh - (var(--y) + var(--h) / 2) * var(--unit));
+  /* Hides the cut-off neighbours of the main chart when the window has another shape. */
+  clip-path: inset(
+    calc(var(--y) * var(--unit)) calc((1280 - var(--x) - var(--w)) * var(--unit))
+      calc((720 - var(--y) - var(--h)) * var(--unit)) calc(var(--x) * var(--unit))
+  );
+}
+
+/* The main chart has this place on every page. docs/build-report.md gives the same numbers. */
+#report-frame.zoomed {
+  --x: 24;
+  --y: 144;
+  --w: 880;
+  --h: 495;
 }
 
 #report iframe {
+  display: block;
   border: 0;
 }
 
@@ -109,15 +143,8 @@ button:focus-visible {
 }
 
 .stand-in {
-  height: 100%;
-  display: grid;
-  place-content: center;
-  text-align: center;
-}
-
-.stand-in h2 {
-  font-size: 4rem;
-  margin: 0;
+  display: block;
+  width: 100%;
 }
 
 @media (max-width: 45rem) {

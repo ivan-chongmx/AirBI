@@ -1,21 +1,35 @@
-import { DrawingUtils, FilesetResolver, GestureRecognizer, type NormalizedLandmark } from "@mediapipe/tasks-vision";
+import {
+  DrawingUtils,
+  FilesetResolver,
+  GestureRecognizer,
+  type Category,
+  type NormalizedLandmark,
+} from "@mediapipe/tasks-vision";
 import wasmLoaderPath from "@mediapipe/tasks-vision/vision_wasm_internal.js?url";
 import wasmBinaryPath from "@mediapipe/tasks-vision/vision_wasm_internal.wasm?url";
-import type { HandReading } from "./controls";
+import type { HandReading, Pose } from "./controls";
 import modelAssetPath from "./models/gesture_recognizer.task?url";
 
 /** The wrist and the two outer knuckles. They move less than the fingers when the hand changes shape. */
 const palmPoints = [0, 5, 17];
+
+/** MediaPipe's names for the Poses that AirBI uses. Other shapes, such as an open palm, do nothing. */
+const poses = new Map<string, Pose>([["Victory", "Victory sign"]]);
+
+/** A first guess, from 0 to 1. Raise it if other hand shapes count as a Pose. */
+const minimumScore = 0.6;
 
 /** MediaPipe reads the unmirrored camera picture, with x and y from 0 to 1. This turns x around. */
 export function toHandReading(
   time: number,
   points: Pick<NormalizedLandmark, "x" | "y">[],
   aspectRatio: number,
+  shape?: Pick<Category, "categoryName" | "score">,
 ): HandReading {
   const middle = (axis: "x" | "y") =>
     palmPoints.reduce((sum, point) => sum + points[point][axis], 0) / palmPoints.length;
-  return { time, x: (1 - middle("x")) * aspectRatio, y: middle("y") };
+  const pose = shape && shape.score >= minimumScore ? poses.get(shape.categoryName) : undefined;
+  return { time, x: (1 - middle("x")) * aspectRatio, y: middle("y"), pose };
 }
 
 export function cameraProblem(error: unknown): string {
@@ -56,7 +70,6 @@ export async function startCamera(
   };
 
   try {
-    // GestureRecognizer also names Poses, which the Pose Commands need later.
     recognizer = await GestureRecognizer.createFromOptions(
       { wasmLoaderPath, wasmBinaryPath } satisfies Awaited<ReturnType<typeof FilesetResolver.forVisionTasks>>,
       { baseOptions: { modelAssetPath, delegate: "GPU" }, runningMode: "VIDEO", numHands: 1 },
@@ -86,14 +99,15 @@ export async function startCamera(
     if (captureTime <= lastTime) return;
     lastTime = captureTime;
     try {
-      const [points] = recognizer.recognizeForVideo(video, captureTime).landmarks;
+      const { landmarks, gestures } = recognizer.recognizeForVideo(video, captureTime);
+      const [points] = landmarks;
       // Setting the size also clears the last drawing.
       canvas.width = width;
       canvas.height = height;
       if (!points) return;
       drawing.drawConnectors(points, GestureRecognizer.HAND_CONNECTIONS, { color: "#ffffff", lineWidth: 4 });
       drawing.drawLandmarks(points, { color: "#0b57d0", fillColor: "#ffd33d", lineWidth: 2, radius: 5 });
-      onHand(toHandReading(captureTime, points, width / height));
+      onHand(toHandReading(captureTime, points, width / height, gestures[0]?.[0]));
     } catch (error) {
       console.error(error);
       fail("The hand tracking stopped. Start the camera again.");

@@ -1,5 +1,14 @@
 import { movePage, type Report } from "./report";
 
+/** The Poses that start a Command, as they are shown on screen. */
+export type Pose = "Victory sign";
+
+/** How the page shows the Report. */
+export interface View {
+  /** True while the main chart fills the Report's part of the page. It stays the same when the page changes. */
+  zoomed: boolean;
+}
+
 /**
  * Where the middle of the hand is, as the person sees it in the mirrored picture.
  * x grows to the person's right and y grows downwards. Both are measured in picture heights.
@@ -9,6 +18,8 @@ export interface HandReading {
   time: number;
   x: number;
   y: number;
+  /** Left out when the hand makes no Pose that AirBI knows. */
+  pose?: Pose;
 }
 
 /** First guesses. They need calibrating with Ivan's real hand. Distances are in picture heights. */
@@ -19,8 +30,6 @@ const swipe = {
   withinMs: 400,
   /** The most vertical travel allowed, as a share of the sideways travel. */
   verticalShare: 0.5,
-  /** Hand movement is ignored for this long after a Swipe, so that the returning hand doesn't undo it. */
-  pauseMs: 1200,
   /** Hand movement is ignored for this long after the hand comes into view. */
   settleMs: 250,
   /** The camera may lose a fast hand for this long without ending the Swipe. */
@@ -29,11 +38,50 @@ const swipe = {
   topSpeed: 6,
 };
 
+/** First guesses too. */
+const hold = {
+  /** How long a Pose must be held. */
+  ms: 500,
+  /** A Pose that is missing for longer than this has been released. */
+  releaseMs: 250,
+  /** The hand must stay within this distance, in picture heights. Moving further starts the hold again. */
+  distance: 0.15,
+};
+
+/** Gestures are ignored for this long after a Gesture Command, so that the returning hand doesn't undo it. */
+const pauseMs = 1200;
+
 /** Turns hand readings into Commands. `onGesture` gets each recognised Gesture and the Command it started. */
-export function createControls(report: Report, onGesture: (gesture: string, command: Promise<void>) => void) {
+export function createControls(
+  report: Report,
+  view: View,
+  onGesture: (gesture: string, command: Promise<void>) => void,
+) {
   let last: HandReading | undefined;
   let trail: HandReading[] = [];
   let ignoreUntil = 0;
+  let pauseUntil = 0;
+  /** The Pose being held. `start` is where and when the current half second began. */
+  let held: { pose: Pose; start: HandReading; seenAt: number; used: boolean } | undefined;
+
+  function pause(time: number) {
+    trail = [];
+    ignoreUntil = pauseUntil = time + pauseMs;
+  }
+
+  /** Returns true when the Pose has now been held for long enough. One held Pose returns true once. */
+  function readPose(hand: HandReading): boolean {
+    const { time, pose } = hand;
+    if (held && time - held.seenAt > hold.releaseMs) held = undefined;
+    if (!pose) return false;
+    held ??= { pose, start: hand, seenAt: time, used: false };
+    if (pose !== held.pose) return false;
+    held.seenAt = time;
+    const moved = Math.hypot(hand.x - held.start.x, hand.y - held.start.y) > hold.distance;
+    if (time < pauseUntil || moved) held.start = hand;
+    if (held.used || time - held.start.time < hold.ms) return false;
+    return (held.used = true);
+  }
 
   return {
     /** Call this only for frames that show a hand. A gap in the times means that the hand was out of view. */
@@ -46,7 +94,16 @@ export function createControls(report: Report, onGesture: (gesture: string, comm
         trail = [];
         ignoreUntil = Math.max(ignoreUntil, time + swipe.settleMs);
       }
-      if (time < ignoreUntil) return;
+
+      if (readPose(hand)) {
+        pause(time);
+        view.zoomed = !view.zoomed;
+        onGesture("Victory sign", Promise.resolve());
+        return;
+      }
+      // A hand that still holds a used Pose is on its way out, so its movement is not a Swipe.
+      if (held?.used) trail = [];
+      if (time < ignoreUntil || held?.used) return;
 
       trail = trail.filter((past) => time - past.time <= swipe.withinMs);
       const start = trail.find((past) => {
@@ -56,8 +113,7 @@ export function createControls(report: Report, onGesture: (gesture: string, comm
       trail.push(hand);
       if (!start) return;
 
-      trail = [];
-      ignoreUntil = time + swipe.pauseMs;
+      pause(time);
       if (x < start.x) onGesture("Swipe left", movePage(report, 1));
       else onGesture("Swipe right", movePage(report, -1));
     },

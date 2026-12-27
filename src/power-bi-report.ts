@@ -29,7 +29,12 @@ export async function loadPowerBiReport(
     tokenType: models.TokenType.Aad,
     permissions: models.Permissions.Read,
     viewMode: models.ViewMode.View,
-    settings: { panes: { filters: { visible: false }, pageNavigation: { visible: false } } },
+    settings: {
+      panes: { filters: { visible: false }, pageNavigation: { visible: false } },
+      // The zoom needs the page to fill the frame, whatever view the report was saved with.
+      layoutType: models.LayoutType.Custom,
+      customLayout: { displayOption: models.DisplayOption.FitToPage },
+    },
     eventHooks: { accessTokenProvider: refreshToken },
   }) as EmbeddedReport;
   container.querySelector("iframe")?.setAttribute("title", "Power BI report");

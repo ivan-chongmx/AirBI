@@ -13,7 +13,7 @@ beforeEach(() => {
   report = loadStandInReport(container, () => pageChanges++);
 });
 
-const heading = () => container.querySelector("h2")?.textContent;
+const heading = () => container.querySelector("text")?.textContent;
 
 test("next and previous move one page", async () => {
   expect(heading()).toBe("Overview");
