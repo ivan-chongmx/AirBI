@@ -17,7 +17,7 @@ A Gesture made by holding the hand in one shape, such as a closed fist.
 _Avoid_: Sign, static gesture
 
 **Swipe**:
-A Gesture made by moving the hand sideways across the camera's view.
+A Gesture made by moving straight fingers sideways, with or without the rest of the hand.
 _Avoid_: Wave, flick
 
 **Phrase**:

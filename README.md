@@ -42,7 +42,7 @@ You need Power BI Desktop, and a work or school Microsoft account that can publi
 ## How it works
 
 - **Report:** `powerbi-client` shows the report after a Microsoft sign-in. It uses a read-only permission and no secret key.
-- **Gestures:** MediaPipe finds the hand and names the poses. It has no swipe, so AirBI detects swipes from the hand's path.
+- **Gestures:** MediaPipe finds the hand and names the poses. It has no swipe, so AirBI detects swipes from the path of the fingertips.
 - **Voice:** the browser's speech recognition turns speech into text. AirBI acts only when the whole sentence is a command, so you can talk normally while presenting.
 - **Control logic:** the gesture and phrase rules don't depend on MediaPipe, the browser or Power BI, so they have automated tests.
 - **Zoom:** the page can't click inside the report. To zoom, it enlarges the report's frame around the main chart.

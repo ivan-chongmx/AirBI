@@ -7,7 +7,7 @@ import {
 } from "@mediapipe/tasks-vision";
 import wasmLoaderPath from "@mediapipe/tasks-vision/vision_wasm_internal.js?url";
 import wasmBinaryPath from "@mediapipe/tasks-vision/vision_wasm_internal.wasm?url";
-import type { HandReading, Pose } from "./controls";
+import type { Fingers, HandReading, Pose } from "./controls";
 import modelAssetPath from "./models/gesture_recognizer.task?url";
 
 /** The wrist and the two outer knuckles. They move less than the fingers when the hand changes shape. */
@@ -23,6 +23,19 @@ const poses = new Map<string, Pose>([
 /** A first guess, from 0 to 1. Raise it if other hand shapes count as a Pose. */
 const minimumScore = 0.6;
 
+/** Finds the fingertips that make a Swipe. The points must already be mirrored and measured in picture heights. */
+function findFingers(points: { x: number; y: number }[]): Fingers | undefined {
+  const apart = (a: number, b: number) => Math.hypot(points[a].x - points[b].x, points[a].y - points[b].y);
+  // A straight finger's tip (8, 12) is further from the wrist (0) than its middle joint (6, 10).
+  if (apart(0, 8) <= apart(0, 6) || apart(0, 12) <= apart(0, 10)) return;
+  return {
+    x: (points[8].x + points[12].x) / 2,
+    y: (points[8].y + points[12].y) / 2,
+    // The palm's length or its width. A turned hand hides one of them.
+    palmSize: Math.max(apart(0, 9), apart(5, 17)),
+  };
+}
+
 /** MediaPipe reads the unmirrored camera picture, with x and y from 0 to 1. This turns x around. */
 export function toHandReading(
   time: number,
@@ -30,10 +43,11 @@ export function toHandReading(
   aspectRatio: number,
   shape?: Pick<Category, "categoryName" | "score">,
 ): HandReading {
+  const mirrored = points.map((point) => ({ x: (1 - point.x) * aspectRatio, y: point.y }));
   const middle = (axis: "x" | "y") =>
-    palmPoints.reduce((sum, point) => sum + points[point][axis], 0) / palmPoints.length;
+    palmPoints.reduce((sum, point) => sum + mirrored[point][axis], 0) / palmPoints.length;
   const pose = shape && shape.score >= minimumScore ? poses.get(shape.categoryName) : undefined;
-  return { time, x: (1 - middle("x")) * aspectRatio, y: middle("y"), pose };
+  return { time, x: middle("x"), y: middle("y"), pose, fingers: findFingers(mirrored) };
 }
 
 export function cameraProblem(error: unknown): string {

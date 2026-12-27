@@ -8,6 +8,31 @@ test("a hand on the left of the camera's own picture is on the person's right", 
   expect(reading).toEqual({ time: 5, x: 1.5, y: 0.5 });
 });
 
+/** An upright hand. The index and middle fingertips are at the given height, and up is a smaller y. */
+function handWithTipsAt(tipY: number) {
+  const points = handAt(0.5, 0.8);
+  points[5] = { x: 0.55, y: 0.6 };
+  points[9] = { x: 0.5, y: 0.6 };
+  points[17] = { x: 0.45, y: 0.6 };
+  points[6] = points[10] = { x: 0.5, y: 0.5 };
+  points[8] = { x: 0.24, y: tipY };
+  points[12] = { x: 0.26, y: tipY };
+  return points;
+}
+
+test("straight fingers give the mirrored point between their tips and the palm size", () => {
+  const { fingers } = toHandReading(5, handWithTipsAt(0.4), 2);
+  expect(fingers?.x).toBeCloseTo(1.5);
+  expect(fingers?.y).toBeCloseTo(0.4);
+  expect(fingers?.palmSize).toBeCloseTo(0.2);
+});
+
+test("curled fingers are left out", () => {
+  const points = handWithTipsAt(0.65);
+  points[8].x = points[12].x = 0.5;
+  expect(toHandReading(5, points, 2).fingers).toBeUndefined();
+});
+
 test.each([
   ["NotAllowedError", "blocked"],
   ["NotFoundError", "No camera"],
