@@ -4,7 +4,14 @@ A web page that shows a Power BI report about the World Cup and lets a person co
 
 ## Run
 
-Nothing to run yet.
+Needs Node.js 24.
+
+1. `npm install`
+2. `npm run dev`
+3. Open `http://localhost:5173/?standin` to try the page with a stand-in report. It needs no Microsoft account.
+4. For the real report, follow `docs/set-up-sign-in.md`, then open `http://localhost:5173/`.
+
+Checks: `npm run typecheck`, `npm test` and `npm run build`.
 
 ## Key decisions
 
@@ -14,6 +21,9 @@ Nothing to run yet.
 - Gestures and voice must each work without the other.
 - The Power BI workspace is named `AirBI`.
 - Data is `martj42/international_results` (CC0), cut down to World Cup matches.
+- Later control logic drives the `Report` interface in `src/report.ts`. The Power BI adapter and the stand-in both implement it.
+- Sign-in uses a pop-up window. MSAL version 5 needs `redirect.html` to hold its script and nothing else.
+- The dev server always uses port 5173, because the redirect address in Microsoft Entra names it.
 - The public demo on GitHub Pages is planned after the video.
 
 ## Working rules
@@ -26,6 +36,9 @@ Nothing to run yet.
 ## Known problems
 
 - The page can't click inside the report. It can only send commands through `powerbi-client`.
+- Sign-in and Power BI loading have not been tried with a real account yet.
+- MSAL can't tell when the sign-in window is closed. The page asks the person to select the button again.
+- `npm run build` copies the IDs from `.env.local` into `dist/`. Don't publish that build.
 - The Fabric trial ends around 25 February 2027. After that, viewing the report needs a paid licence.
 
 ## Agent skills
