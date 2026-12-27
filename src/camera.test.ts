@@ -16,3 +16,12 @@ test.each([
 ])("%s gets its own message", (name, words) => {
   expect(cameraProblem(Object.assign(new Error(), { name }))).toContain(words);
 });
+
+test.each([
+  ["Victory", 0.9, "Victory sign"],
+  ["Victory", 0.4, undefined],
+  ["Open_Palm", 0.9, undefined],
+  ["None", 0.9, undefined],
+])("the shape %s with a score of %d gives the pose %s", (categoryName, score, pose) => {
+  expect(toHandReading(5, handAt(0.5, 0.5), 1, { categoryName, score }).pose).toBe(pose);
+});

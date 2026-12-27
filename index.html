@@ -7,13 +7,14 @@
     <link rel="icon" href="data:," />
   </head>
   <body>
-    <main id="report" aria-label="Report"></main>
+    <main id="report" aria-label="Report"><div id="report-frame"></div></main>
     <aside aria-label="Controls">
       <h1>AirBI</h1>
       <p id="stand-in-notice" hidden>Stand-in report. This is not Power BI.</p>
       <button id="sign-in" type="button" hidden>Sign in with Microsoft</button>
       <button id="previous" type="button" disabled>Previous page</button>
       <button id="next" type="button" disabled>Next page</button>
+      <button id="zoom" type="button" disabled>Zoom in</button>
       <p id="status" role="status"></p>
       <p id="problem" role="alert"></p>
       <button id="camera" type="button">Start camera</button>
@@ -23,7 +24,7 @@
           <video muted playsinline aria-label="Your camera"></video>
           <canvas aria-hidden="true"></canvas>
         </div>
-        <figcaption>Swipe left for the next page and right for the previous page. The video stays in this browser.</figcaption>
+        <figcaption>Swipe left for the next page and right for the previous page. Hold a victory sign to zoom in or out. The video stays in this browser.</figcaption>
       </figure>
       <p id="gesture" role="status"></p>
     </aside>

@@ -22,7 +22,11 @@ Checks: `npm run typecheck`, `npm test` and `npm run build`.
 - The Power BI workspace is named `AirBI`.
 - Data is `martj42/international_results` (CC0), cut down to World Cup matches.
 - The control logic in `src/controls.ts` drives the `Report` interface in `src/report.ts`. The Power BI adapter and the stand-in both implement it.
-- `src/camera.ts` is the only file that knows MediaPipe. It mirrors the hand position and sends it to the control logic. The Swipe thresholds are at the top of `src/controls.ts`.
+- `src/camera.ts` is the only file that knows MediaPipe. It mirrors the hand position, names the Pose and sends both to the control logic. The Swipe and Pose thresholds are at the top of `src/controls.ts`. The lowest score for a Pose is in `src/camera.ts`.
+- A Pose counts after half a second and must be released before it counts again. The same pause follows a Swipe and a Pose.
+- The zoom is `view.zoomed` in `src/main.ts`. Set it to true or false for zoom in or out, and flip it for the victory sign. It stays the same when the page changes.
+- The zoom is done in `src/style.css`. The frame changes size around the main chart, which is at 376, 24 and measures 880 by 495 on a 1280 by 720 page. Every report page must use that place and size.
+- The zoom doesn't use `transform: scale()`. In a test with a frame from another site, scaling blurred a canvas drawing and resizing kept it sharp.
 - `@mediapipe/tasks-vision` is fixed at 0.10.35. Versions from 1.0.0 send usage metrics to Google, and their README gives no way to turn that off.
 - The page serves MediaPipe's wasm files and the model itself, so gestures need no internet.
 - `src/models/gesture_recognizer.task` is Google's model (Apache 2.0, licence beside it). It comes from `https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task`. Its SHA-256 is `97952348cf6a6a4915c2ea1496b4b37ebabc50cbbf80571435643c455f2b0482`.
@@ -43,7 +47,8 @@ Checks: `npm run typecheck`, `npm test` and `npm run build`.
 - Sign-in and Power BI loading have not been tried with a real account yet.
 - MSAL can't tell when the sign-in window is closed. The page asks the person to select the button again.
 - `npm run build` copies the IDs from `.env.local` into `dist/`. Don't publish that build.
-- The Swipe thresholds are first guesses. They have not been tried with a real moving hand.
+- The Swipe and Pose thresholds are first guesses. They have not been tried with a real moving hand. The victory sign was only tried with a photo.
+- The zoom has not been tried with the real Power BI report. Check that the page fills the frame with no grey margin and that the chart is sharp.
 - Moving a hand out of view sideways and fast counts as a Swipe.
 - MediaPipe writes "INFO: Created TensorFlow Lite XNNPACK delegate for CPU" to the console as an error. It is harmless.
 - The Fabric trial ends around 25 February 2027. After that, viewing the report needs a paid licence.

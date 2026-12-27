@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test } from "vitest";
-import { createControls } from "./controls";
+import { createControls, type Pose } from "./controls";
 import type { Report } from "./report";
 import { loadStandInReport } from "./stand-in-report";
 
 let report: Report;
+let view: { zoomed: boolean };
 let gestures: string[];
 let controls: ReturnType<typeof createControls>;
 let time: number;
@@ -12,10 +13,11 @@ let commands: Promise<void>[];
 
 beforeEach(() => {
   report = loadStandInReport(document.createElement("div"), () => {});
+  view = { zoomed: false };
   gestures = [];
   commands = [];
   time = 1000;
-  controls = createControls(report, (gesture, command) => {
+  controls = createControls(report, view, (gesture, command) => {
     gestures.push(gesture);
     commands.push(command);
   });
@@ -24,15 +26,17 @@ beforeEach(() => {
 type Point = [x: number, y: number];
 
 /** Moves the hand in a straight line. The picture is 1.33 wide and 1 high, and x grows to the person's right. */
-function moveHand([x1, y1]: Point, [x2, y2]: Point, ms: number, framesPerSecond = 30) {
+function moveHand([x1, y1]: Point, [x2, y2]: Point, ms: number, framesPerSecond = 30, pose?: Pose) {
   const frames = Math.round((ms / 1000) * framesPerSecond);
   for (let frame = 1; frame <= frames; frame++) {
     time += 1000 / framesPerSecond;
     const part = frame / frames;
-    controls.readHand({ time, x: x1 + (x2 - x1) * part, y: y1 + (y2 - y1) * part });
+    controls.readHand({ time, x: x1 + (x2 - x1) * part, y: y1 + (y2 - y1) * part, pose });
   }
 }
 const holdHand = (at: Point, ms: number, framesPerSecond?: number) => moveHand(at, at, ms, framesPerSecond);
+const holdVictory = (ms: number, framesPerSecond?: number, at = right) =>
+  moveHand(at, at, ms, framesPerSecond, "Victory sign");
 
 const left: Point = [0.4, 0.5];
 const right: Point = [0.9, 0.5];
@@ -135,4 +139,127 @@ test("a hidden tab does not join old and new hand positions", () => {
   time += 60_000;
   holdHand(left, 500);
   expect(gestures).toEqual([]);
+});
+
+test("a victory sign zooms in, and a second one zooms out", () => {
+  holdVictory(700);
+  expect(gestures).toEqual(["Victory sign"]);
+  expect(view.zoomed).toBe(true);
+
+  holdHand(right, 1300);
+  holdVictory(700);
+  expect(gestures).toEqual(["Victory sign", "Victory sign"]);
+  expect(view.zoomed).toBe(false);
+});
+
+test.each([10, 15, 60])("a pose counts after half a second at %i frames per second", (framesPerSecond) => {
+  holdVictory(450, framesPerSecond);
+  expect(gestures).toEqual([]);
+  holdVictory(200, framesPerSecond);
+  expect(gestures).toEqual(["Victory sign"]);
+});
+
+test("one held pose zooms once", () => {
+  holdVictory(5000);
+  expect(gestures).toEqual(["Victory sign"]);
+});
+
+test("short poses do not add up", () => {
+  for (let i = 0; i < 4; i++) {
+    holdVictory(400);
+    holdHand(right, 400);
+  }
+  expect(gestures).toEqual([]);
+});
+
+test("a pose that flickers for two frames is still one held pose", () => {
+  for (let i = 0; i < 10; i++) {
+    holdVictory(300);
+    holdHand(right, 66);
+  }
+  expect(gestures).toEqual(["Victory sign"]);
+});
+
+test("an open palm that is misread as a victory sign now and then does nothing", () => {
+  for (let i = 0; i < 20; i++) {
+    holdVictory(33);
+    holdHand(right, 200);
+  }
+  expect(gestures).toEqual([]);
+});
+
+test.each([15, 30, 60])("a used pose that is misread for 0.4 seconds does not count again at %i frames per second", (framesPerSecond) => {
+  holdVictory(2000, framesPerSecond);
+  holdHand(right, 400, framesPerSecond);
+  holdVictory(2000, framesPerSecond);
+  expect(gestures).toEqual(["Victory sign"]);
+});
+
+test("a pose held while the camera loses the hand for a moment is still one held pose", () => {
+  holdVictory(2000);
+  time += 150;
+  holdVictory(2000);
+  expect(gestures).toEqual(["Victory sign"]);
+});
+
+test("a pose from before the hand left does not count towards the next one", () => {
+  holdVictory(400);
+  time += 3000;
+  holdVictory(400);
+  expect(gestures).toEqual([]);
+});
+
+test("a hand that moves in a pose does not zoom until it stops", () => {
+  moveHand([1.2, 0.5], [0.2, 0.5], 2000, 30, "Victory sign");
+  expect(gestures).toEqual([]);
+  holdVictory(700, 30, [0.2, 0.5]);
+  expect(gestures).toEqual(["Victory sign"]);
+});
+
+test("a swipe made in a pose only changes the page", () => {
+  holdVictory(300);
+  moveHand(right, left, 300, 30, "Victory sign");
+  holdVictory(800, 30, left);
+  expect(gestures).toEqual(["Swipe left"]);
+  expect(view.zoomed).toBe(false);
+});
+
+test("a pose must be held for half a second after the pause", () => {
+  holdHand(right, 500);
+  moveHand(right, left, 300);
+  holdVictory(1500, 30, left);
+  expect(gestures).toEqual(["Swipe left"]);
+  holdVictory(400, 30, left);
+  expect(gestures).toEqual(["Swipe left", "Victory sign"]);
+});
+
+test("a swipe straight after a pose does nothing", () => {
+  holdVictory(600);
+  moveHand(right, left, 300);
+  holdHand(left, 1500);
+  expect(gestures).toEqual(["Victory sign"]);
+});
+
+test("taking a held pose away sideways does not change the page", () => {
+  holdVictory(3000);
+  moveHand(right, left, 300, 30, "Victory sign");
+  expect(gestures).toEqual(["Victory sign"]);
+});
+
+test("a misread open palm after a zoom does not block the next swipe", () => {
+  holdVictory(700);
+  for (let i = 0; i < 9; i++) {
+    holdHand(right, 200);
+    holdVictory(33);
+  }
+  moveHand(right, left, 300);
+  expect(gestures).toEqual(["Victory sign", "Swipe left"]);
+});
+
+test("the zoom stays when the page changes", () => {
+  holdVictory(700);
+  holdHand(right, 1500);
+  moveHand(right, left, 300);
+  expect(report.currentPage).toBe(1);
+  expect(view.zoomed).toBe(true);
 });

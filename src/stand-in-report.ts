@@ -8,11 +8,18 @@ export function loadStandInReport(container: HTMLElement, onPageChange: () => vo
 
   const render = () => {
     container.innerHTML = `
-      <article class="stand-in">
-        <p>Stand-in report</p>
-        <h2>${pages[currentPage]}</h2>
-        <p>The real Power BI page will appear here. This page has no World Cup data.</p>
-      </article>`;
+      <svg class="stand-in" viewBox="0 0 1280 720" role="img" aria-label="Stand-in page: ${pages[currentPage]}">
+        <rect width="1280" height="720" fill="#eef0f3" />
+        <text x="24" y="72" font-size="48" font-weight="600">${pages[currentPage]}</text>
+        <text x="24" y="560" font-size="20">The real Power BI page will appear here. This page has no World Cup data.</text>
+        <g fill="#fff" stroke="#59636e">
+          <rect x="376" y="24" width="880" height="495" />
+          <rect x="24" y="104" width="328" height="415" />
+        </g>
+        <text x="400" y="68" font-size="24">Main chart of ${pages[currentPage]}</text>
+        <path d="M448 480V300M576 480V240M704 480V340M832 480V180M960 480V220M1088 480V120M1216 480V160" stroke="#0b57d0" stroke-width="56" />
+        <text x="48" y="148" font-size="24">Smaller charts</text>
+      </svg>`;
   };
   render();
 
