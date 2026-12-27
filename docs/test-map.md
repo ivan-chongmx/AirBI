@@ -12,7 +12,7 @@ The steps come from [Microsoft's Shape map page](https://learn.microsoft.com/en-
 
 ## 1. Get the map file
 
-1. Open [world-cup-teams.topojson](https://github.com/ivan-chongmx/AirBI/blob/issue-6-world-cup-data/docs/map/world-cup-teams.topojson) on GitHub.
+1. Open [world-cup-teams.topojson](map/world-cup-teams.topojson) on GitHub.
 2. Select the download button above the file. Its tooltip says **Download raw file**.
 3. Check that the file in your **Downloads** folder is about 108 KB and that its name ends in `.topojson`. If the browser added `.json` or `.txt` to the end, rename the file and remove that part.
 
