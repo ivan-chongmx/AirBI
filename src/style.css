@@ -50,8 +50,8 @@ body {
 
 /* The main chart has this place on every page. docs/build-report.md gives the same numbers. */
 #report-frame.zoomed {
-  --x: 24;
-  --y: 144;
+  --x: 376;
+  --y: 24;
   --w: 880;
   --h: 495;
 }
