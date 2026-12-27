@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, test } from "vitest";
 import { createControls, type Pose } from "./controls";
-import type { Report } from "./report";
+import { nextTeam, type Report } from "./report";
 import { loadStandInReport } from "./stand-in-report";
 
 let report: Report;
@@ -12,7 +12,7 @@ let time: number;
 let commands: Promise<void>[];
 
 beforeEach(() => {
-  report = loadStandInReport(document.createElement("div"), () => {});
+  report = loadStandInReport(document.createElement("div"), () => {}, () => {});
   view = { zoomed: false };
   gestures = [];
   commands = [];
@@ -37,6 +37,8 @@ function moveHand([x1, y1]: Point, [x2, y2]: Point, ms: number, framesPerSecond 
 const holdHand = (at: Point, ms: number, framesPerSecond?: number) => moveHand(at, at, ms, framesPerSecond);
 const holdVictory = (ms: number, framesPerSecond?: number, at = right) =>
   moveHand(at, at, ms, framesPerSecond, "Victory sign");
+
+const holdPose = (pose: Pose, ms: number) => moveHand(right, right, ms, 30, pose);
 
 const left: Point = [0.4, 0.5];
 const right: Point = [0.9, 0.5];
@@ -261,5 +263,79 @@ test("the zoom stays when the page changes", () => {
   holdHand(right, 1500);
   moveHand(right, left, 300);
   expect(report.currentPage).toBe(1);
+  expect(view.zoomed).toBe(true);
+});
+
+test("pointing up steps through the eight winners, then starts again", () => {
+  const seen: (string | undefined)[] = [];
+  for (let i = 0; i < 9; i++) {
+    holdPose("Point up", 700);
+    seen.push(report.team);
+    holdHand(right, 1500);
+  }
+  expect(seen).toEqual([
+    "Brazil",
+    "Germany",
+    "Italy",
+    "Argentina",
+    "France",
+    "Uruguay",
+    "Spain",
+    "England",
+    "Brazil",
+  ]);
+});
+
+test("one held point up moves one team", () => {
+  holdPose("Point up", 5000);
+  expect(report.team).toBe("Brazil");
+});
+
+test("the step after a team outside the eight is Brazil", async () => {
+  await report.showTeam("Japan");
+  await nextTeam(report);
+  expect(report.team).toBe("Brazil");
+});
+
+test("the team stays when the page changes", () => {
+  holdPose("Point up", 700);
+  holdHand(right, 1500);
+  moveHand(right, left, 300);
+  expect(report.currentPage).toBe(1);
+  expect(report.team).toBe("Brazil");
+});
+
+test("a closed fist clears the team and the zoom, and keeps the page", async () => {
+  await report.showPage(2);
+  await report.showTeam("Italy");
+  view.zoomed = true;
+  holdPose("Closed fist", 700);
+  expect(gestures).toEqual(["Closed fist"]);
+  expect(report.team).toBeUndefined();
+  expect(view.zoomed).toBe(false);
+  expect(report.currentPage).toBe(2);
+});
+
+test("poses on the way to another pose do nothing", () => {
+  holdPose("Closed fist", 300);
+  holdPose("Point up", 200);
+  holdPose("Victory sign", 300);
+  holdHand(right, 1000);
+  expect(gestures).toEqual([]);
+});
+
+test("a held pose that is read as another one for a few frames still counts once", () => {
+  for (let i = 0; i < 10; i++) {
+    holdPose("Closed fist", 300);
+    holdPose("Point up", 100);
+  }
+  expect(gestures).toEqual(["Closed fist"]);
+});
+
+test("dropping a victory sign through a fist does not reset the zoom", () => {
+  holdPose("Victory sign", 700);
+  holdPose("Closed fist", 1000);
+  holdHand(right, 1000);
+  expect(gestures).toEqual(["Victory sign"]);
   expect(view.zoomed).toBe(true);
 });

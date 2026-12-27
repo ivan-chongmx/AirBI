@@ -103,6 +103,26 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+#commands {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+#commands button {
+  padding-inline: 0.25rem;
+  font-size: 0.875rem;
+}
+
+#reset {
+  grid-column: span 2;
+}
+
+#team {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
 #stand-in-notice {
   padding: 0.5rem;
   background: #fff1b8;

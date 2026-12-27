@@ -14,7 +14,11 @@ import modelAssetPath from "./models/gesture_recognizer.task?url";
 const palmPoints = [0, 5, 17];
 
 /** MediaPipe's names for the Poses that AirBI uses. Other shapes, such as an open palm, do nothing. */
-const poses = new Map<string, Pose>([["Victory", "Victory sign"]]);
+const poses = new Map<string, Pose>([
+  ["Victory", "Victory sign"],
+  ["Pointing_Up", "Point up"],
+  ["Closed_Fist", "Closed fist"],
+]);
 
 /** A first guess, from 0 to 1. Raise it if other hand shapes count as a Pose. */
 const minimumScore = 0.6;

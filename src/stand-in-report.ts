@@ -3,8 +3,13 @@ import type { Report } from "./report";
 const pages = ["Overview", "Team record", "Goals"];
 
 /** Plain HTML pages for trying AirBI without a Microsoft account. */
-export function loadStandInReport(container: HTMLElement, onPageChange: () => void): Report {
+export function loadStandInReport(
+  container: HTMLElement,
+  onPageChange: () => void,
+  onTeamChange: (team: string | undefined) => void,
+): Report {
   let currentPage = 0;
+  let chosen: string | undefined;
 
   const render = () => {
     container.innerHTML = `
@@ -12,6 +17,7 @@ export function loadStandInReport(container: HTMLElement, onPageChange: () => vo
         <rect width="1280" height="720" fill="#eef0f3" />
         <text x="24" y="72" font-size="48" font-weight="600">${pages[currentPage]}</text>
         <text x="24" y="560" font-size="20">The real Power BI page will appear here. This page has no World Cup data.</text>
+        <text x="24" y="620" font-size="32">${chosen ? `Team: ${chosen}` : "All teams"}</text>
         <g fill="#fff" stroke="#59636e">
           <rect x="376" y="24" width="880" height="495" />
           <rect x="24" y="104" width="328" height="415" />
@@ -32,6 +38,14 @@ export function loadStandInReport(container: HTMLElement, onPageChange: () => vo
       currentPage = index;
       render();
       onPageChange();
+    },
+    get team() {
+      return chosen;
+    },
+    async showTeam(team) {
+      chosen = team;
+      render();
+      onTeamChange(team);
     },
   };
 }

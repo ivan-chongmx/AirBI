@@ -7,6 +7,8 @@ interface Options {
   /** Must return null instead of throwing. Power BI calls it before the token expires. */
   refreshToken: () => Promise<string | null>;
   onPageChange: () => void;
+  /** Runs when Power BI has accepted the team, or undefined for all teams. */
+  onTeamChange: (team: string | undefined) => void;
   onError: (message: string) => void;
 }
 
@@ -16,7 +18,7 @@ const powerbi = new service.Service(factories.hpmFactory, factories.wpmpFactory,
 export async function loadPowerBiReport(
   container: HTMLElement,
   settings: Settings,
-  { accessToken, refreshToken, onPageChange, onError }: Options,
+  { accessToken, refreshToken, onPageChange, onTeamChange, onError }: Options,
 ): Promise<Report> {
   powerbi.reset(container);
   const embedUrl = await getEmbedUrl(settings, accessToken);
@@ -54,6 +56,9 @@ export async function loadPowerBiReport(
   let currentPage = Math.max(0, pages.findIndex((page) => page.isActive));
   let shownPage = currentPage;
   let requestedPage: number | undefined;
+  let requestedTeam: string | undefined;
+  let acceptedTeam: string | undefined;
+  let lastTeamCommand: Promise<unknown> = Promise.resolve();
 
   embedded.on<{ newPage: Page }>("pageChanged", ({ detail }) => {
     const index = pages.findIndex((page) => page.name === detail.newPage.name);
@@ -86,7 +91,40 @@ export async function loadPowerBiReport(
         if (requestedPage === index) requestedPage = undefined;
       }
     },
+    get team() {
+      return requestedTeam;
+    },
+    showTeam(team) {
+      // Set before the filter has changed, so that two quick clicks move two teams.
+      requestedTeam = team;
+      const command = lastTeamCommand.then(async () => {
+        try {
+          // Replace keeps filters on other columns that were saved in the report.
+          await embedded.updateFilters(models.FiltersOperations.Replace, [teamFilter(team)]);
+        } catch (error) {
+          if (lastTeamCommand === settled) requestedTeam = acceptedTeam;
+          throw new Error(
+            "Power BI refused the team filter, so the team did not change. Check that the report has a table named Teams with a column named Team.",
+            { cause: error },
+          );
+        }
+        acceptedTeam = team;
+        onTeamChange(team);
+      });
+      // A refused filter must not stop the next one.
+      const settled = command.catch(() => {});
+      lastTeamCommand = settled;
+      return command;
+    },
   };
+}
+
+/** The operator "All" with no values turns the filter off. */
+function teamFilter(team: string | undefined) {
+  const column = { table: "Teams", column: "Team" };
+  const filter =
+    team === undefined ? new models.BasicFilter(column, "All") : new models.BasicFilter(column, "In", team);
+  return filter.toJSON();
 }
 
 async function getEmbedUrl({ workspaceId, reportId }: Settings, accessToken: string): Promise<string> {
