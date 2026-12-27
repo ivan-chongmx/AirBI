@@ -64,7 +64,6 @@ body {
 aside {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   padding: 1rem;
   overflow: auto;
 }
@@ -72,6 +71,11 @@ aside {
 h1,
 aside p {
   margin: 0;
+}
+
+/* Empty messages stay on the page for screen readers and take no space. */
+aside > :not(:empty) {
+  margin-bottom: 0.5rem;
 }
 
 h1 {
@@ -98,19 +102,22 @@ button:disabled {
   cursor: default;
 }
 
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible {
   outline: 3px solid #0b57d0;
   outline-offset: 2px;
 }
 
-#commands {
+#commands,
+#inputs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
 }
 
-#commands button {
-  padding-inline: 0.25rem;
+#commands button,
+#inputs button {
+  padding: 0.4rem 0.25rem;
   font-size: 0.875rem;
 }
 
@@ -129,14 +136,40 @@ button:focus-visible {
 }
 
 #problem,
-#camera-problem {
+#camera-problem,
+#voice-problem {
   color: #a40e26;
   overflow-wrap: anywhere;
 }
 
-#camera-picture {
-  margin: auto 0 0;
+#voice-state.listening {
+  font-weight: 600;
+}
+
+#voice-state.listening::before {
+  content: "";
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: #a40e26;
+}
+
+.note {
   font-size: 0.875rem;
+}
+
+.note p {
+  margin-top: 0.5rem;
+}
+
+summary {
+  cursor: pointer;
+}
+
+#camera-picture {
+  margin: auto 0 0.5rem;
 }
 
 /* People expect to see themselves as in a mirror. */

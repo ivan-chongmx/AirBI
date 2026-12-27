@@ -26,7 +26,13 @@ Checks: `npm run typecheck`, `npm test` and `npm run build`.
 - A Pose counts after half a second and must be released before it counts again. The same pause follows a Swipe and a Pose.
 - "Next team" steps through the eight winners in `src/report.ts`. With no team, or a team outside the eight, it goes to Brazil.
 - `report.team` is the team asked for last, and the next step starts from it. The screen shows the team from `onTeamChange`, which runs when Power BI has accepted the filter.
-- Voice can use `nextTeam(report)`, `reset(report, view)` and `report.showTeam("Argentina")`. `showTeam` doesn't check the name.
+- `src/phrases.ts` turns a finished sentence into a Command. The whole sentence must be a Phrase. `src/voice.ts` is the only file that knows the browser's speech recognition.
+- `report.showTeam` doesn't check the name, so `src/phrases.ts` does. The 86 names come from `data/Teams.csv`, and the few other names people say, such as Holland, are in `src/phrases.ts`.
+- "Show" and an unknown name of up to three words gives a message. "Show me" and an unknown name is ignored, and so is ordinary talk such as "show the results" or "show all teams". The words are listed in `ordinaryTalk` in `src/phrases.ts`. "Show me Argentina" works.
+- "Show us" is ordinary talk and "show US" in capitals is the United States. Speech recognition decides which one it writes, so "show USA" is safer to say.
+- The speech language is `en-AU`, because Ivan is in Australia. Chrome 159 could also download an on-device `en-AU` pack. The page doesn't use it, so audio may go to an online service.
+- Chrome ends a speech session after silence. The page starts the next one, at most once a second. Any error except `no-speech` turns voice off with a message.
+- A Phrase ignores the pause after a Gesture and doesn't start one. If a Gesture and a Phrase come together, both Commands run.
 - The team is a report-level filter on table `Teams`, column `Team`. It is sent with the operation `Replace`, and `All` with no values clears it. `RemoveAll` would also remove other filters saved in the report. Filters are sent one at a time. One without an answer holds up the next for 5 seconds.
 - The zoom is `view.zoomed` in `src/main.ts`. Set it to true or false for zoom in or out, and flip it for the victory sign. It stays the same when the page changes.
 - The zoom is done in `src/style.css`. The frame changes size around the main chart, which is at 376, 24 and measures 880 by 495 on a 1280 by 720 page. Every report page must use that place and size.
@@ -56,6 +62,9 @@ Checks: `npm run typecheck`, `npm test` and `npm run build`.
 - The team filter has not been tried with the real Power BI report. Check that the charts change, that a reset brings all teams back, and what happens when the column is missing.
 - A team slicer on a page combines with the team filter. If they name different teams, the page is empty. A reset doesn't clear the slicer.
 - A team that is not in the report's data is accepted by the filter and may leave the page empty. The simple test report only has Brazil, Germany, Italy and Argentina.
+- Voice has not been tried with a real voice. Speech recognition may write a team name as another word, such as "whales" for Wales.
+- Words said while Chrome starts the next speech session after silence are lost.
+- Only one tab can listen at a time. Starting voice in a second tab may stop the first.
 - A hand that rests as a closed fist for half a second counts as a reset.
 - Moving a hand out of view sideways and fast counts as a Swipe.
 - MediaPipe writes "INFO: Created TensorFlow Lite XNNPACK delegate for CPU" to the console as an error. It is harmless.
