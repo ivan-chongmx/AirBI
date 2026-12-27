@@ -1,11 +1,13 @@
 import "./style.css";
 import { cameraProblem, startCamera } from "./camera";
 import { createControls, reset, type View } from "./controls";
+import { runPhrase } from "./phrases";
 import { loadPowerBiReport } from "./power-bi-report";
 import { movePage, nextTeam, type Report } from "./report";
 import { readSettings } from "./settings";
 import { createSignIn, signInProblem, wasReplaced } from "./sign-in";
 import { loadStandInReport } from "./stand-in-report";
+import { browserRecognition, startVoice } from "./voice";
 
 const byId = (id: string) => document.getElementById(id)!;
 const container = byId("report-frame");
@@ -108,13 +110,54 @@ cameraButton.addEventListener("click", async () => {
       },
     );
     cameraPicture.hidden = false;
-    cameraButton.textContent = "Turn camera off";
+    cameraButton.textContent = "Stop camera";
   } catch (error) {
     console.error(error);
     showCameraOff();
     showCameraProblem(cameraProblem(error));
   }
   cameraButton.disabled = false;
+});
+
+const voiceButton = byId("voice") as HTMLButtonElement;
+let stopVoice: (() => void) | undefined;
+const showVoiceProblem = (text: string) => (byId("voice-problem").textContent = text);
+
+function showVoiceState(text: string, listening = false) {
+  byId("voice-state").textContent = text;
+  byId("voice-state").classList.toggle("listening", listening);
+}
+
+function showVoiceOff() {
+  stopVoice = undefined;
+  showVoiceState("Voice is off.");
+  voiceButton.textContent = "Start voice";
+}
+
+if (!browserRecognition) {
+  voiceButton.disabled = true;
+  showVoiceState("Voice is unavailable in this browser. Use Chrome on a computer.");
+}
+
+voiceButton.addEventListener("click", () => {
+  showVoiceProblem("");
+  if (stopVoice) {
+    stopVoice();
+    showVoiceOff();
+    return;
+  }
+  voiceButton.textContent = "Stop voice";
+  showVoiceState("Waiting for the microphone.");
+  stopVoice = startVoice(
+    browserRecognition!,
+    () => showVoiceState("Listening", true),
+    // A Phrase works during the pause after a Gesture and doesn't start one.
+    (sentence) => report && runPhrase(sentence, report, view, showGesture),
+    (message) => {
+      showVoiceOff();
+      showVoiceProblem(message);
+    },
+  );
 });
 
 async function startPowerBi() {

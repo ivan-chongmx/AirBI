@@ -22,16 +22,26 @@
       <p id="status" role="status"></p>
       <p id="team" role="status"></p>
       <p id="problem" role="alert"></p>
-      <button id="camera" type="button">Start camera</button>
+      <div id="inputs">
+        <button id="camera" type="button">Start camera</button>
+        <button id="voice" type="button">Start voice</button>
+      </div>
+      <p id="voice-state" role="status">Voice is off.</p>
+      <p class="note">Video stays in this browser. The browser may send your voice to an online service.</p>
+      <details class="note">
+        <summary>Gestures and phrases</summary>
+        <p>Swipe left for the next page and right for the previous one. Hold a pose: point up for the next team, victory sign to zoom, closed fist to reset.</p>
+        <p>Say "next page", "previous page", "next team", "zoom in", "zoom out", "reset" or "show" and a team, such as "show Argentina".</p>
+      </details>
+      <p id="voice-problem" role="alert"></p>
       <p id="camera-problem" role="alert"></p>
+      <p id="gesture" role="status"></p>
       <figure id="camera-picture" hidden>
         <div class="mirrored">
           <video muted playsinline aria-label="Your camera"></video>
           <canvas aria-hidden="true"></canvas>
         </div>
-        <figcaption>Swipe left for the next page and right for the previous one. Hold a pose: point up for the next team, victory sign to zoom, closed fist to reset. The video stays in this browser.</figcaption>
       </figure>
-      <p id="gesture" role="status"></p>
     </aside>
     <script type="module" src="/src/main.ts"></script>
   </body>
