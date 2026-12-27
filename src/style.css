@@ -26,7 +26,6 @@ body {
   border: 0;
 }
 
-/* The space under the messages is kept free for the webcam picture. */
 aside {
   display: flex;
   flex-direction: column;
@@ -74,9 +73,39 @@ button:focus-visible {
   background: #fff1b8;
 }
 
-#problem {
+#problem,
+#camera-problem {
   color: #a40e26;
   overflow-wrap: anywhere;
+}
+
+#camera-picture {
+  margin: auto 0 0;
+  font-size: 0.875rem;
+}
+
+/* People expect to see themselves as in a mirror. */
+.mirrored {
+  position: relative;
+  transform: scaleX(-1);
+}
+
+.mirrored video,
+.mirrored canvas {
+  display: block;
+  width: 100%;
+}
+
+.mirrored canvas {
+  position: absolute;
+  inset: 0;
+}
+
+#gesture {
+  min-height: 1.4em;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 .stand-in {
