@@ -2,21 +2,37 @@
 
 **Nobody has clicked through this guide yet.** It was written from Microsoft's documentation in December 2026, when the November 2026 version of Power BI Desktop was current. A menu or button may have a slightly different name on your screen. The expected numbers were calculated from the CSV files. They were not read from Power BI.
 
-This guide is for [issue #7](https://github.com/ivan-chongmx/AirBI/issues/7). Allow 2 to 3 hours. Stop at each **Check** and compare the numbers before you go on.
+Steps marked **(not confirmed)** are not described on the Microsoft pages listed at the end. If one doesn't match your screen, send Claude a screenshot.
+
+This guide is for [issue #7](https://github.com/ivan-chongmx/AirBI/issues/7). Allow 3 to 4 hours. Section 6 is a good place to take a break. Stop at each **Check** and compare the numbers before you go on.
 
 ## What you are building
 
-These pictures are mock-ups drawn from the real numbers. They are not Power BI screenshots, so small details such as spacing will differ. The first and third show all teams. The second shows Argentina.
+The report looks like a printed atlas. Each page has a blue column on the left, one large visual in a frame, and a strip along the bottom. These pictures are mock-ups drawn from the real numbers. They are not Power BI screenshots, so small details such as spacing will differ.
 
-![Mock-up of the Overview page](images/mockup-overview.png)
+Overview with all teams, then with Argentina chosen:
 
-![Mock-up of the Team record page](images/mockup-team-record.png)
+![Mock-up of the Overview page with all teams](images/mockup-overview.png)
+
+![Mock-up of the Overview page with Argentina chosen](images/mockup-overview-argentina.png)
+
+Team record with all teams, then with Argentina chosen:
+
+![Mock-up of the Team record page with all teams](images/mockup-team-record.png)
+
+![Mock-up of the Team record page with Argentina chosen](images/mockup-team-record-argentina.png)
+
+Goals:
 
 ![Mock-up of the Goals page](images/mockup-goals.png)
 
-The colours, fonts, borders and chart settings come from [airbi-theme.json](airbi-theme.json). You import it once in section 6, so you don't format each chart by hand.
+Three things make the look, and all of them are supplied:
 
-## Names the web page depends on
+- [airbi-theme.json](airbi-theme.json) sets the fonts, colours and chart settings.
+- Three background pictures in `docs/images` hold the blue column, the frame, the map key and the source line.
+- [world-cup-teams.topojson](map/world-cup-teams.topojson) holds the country shapes.
+
+## Names and places the web page depends on
 
 The web page looks for these exact names. Copy the spelling and capitals.
 
@@ -26,16 +42,17 @@ The web page looks for these exact names. Copy the spelling and capitals.
 | Page order | 1. `Overview`, 2. `Team record`, 3. `Goals` |
 | Workspace | `AirBI` |
 | Page size | 16:9, 1280 by 720 |
-| Main chart on every page | Horizontal 24, Vertical 144, Width 880, Height 495 |
+| Main visual on every page | Horizontal 376, Vertical 24, Width 880, Height 495 |
 
-The main chart has the same place and size on every page because the web page zooms in on that rectangle. Finish the zoom test in issue #5 first. If it shows that another size works better, use that size on all three pages.
+The main visual has the same place and size on every page because the web page zooms in on that rectangle.
 
 ## 1. Start the file
 
 1. Get the latest `main` branch after the data pull request is merged. Check that `C:\Projects\AirBI\data` contains `Teams.csv`, `TeamMatches.csv` and `Goals.csv`.
-2. Open Power BI Desktop and create a blank report.
-3. Select **File** > **Options and settings** > **Options**.
-4. Under **Current File**, select **Data Load**. Under **Time intelligence**, clear **Auto date/time**. Select **OK**.
+2. Do the short [map test](test-map.md) first, if you haven't. This design needs the map to work.
+3. Open Power BI Desktop and create a blank report.
+4. Select **File** > **Options and settings** > **Options**.
+5. Under **Current File**, select **Data Load**. Under **Time intelligence**, clear **Auto date/time**. Select **OK**.
 
 Auto date/time makes a hidden calendar table for every date column. This report groups by tournament, so those tables would only add files to Git.
 
@@ -59,7 +76,7 @@ Select a table in the **Queries** list. Select the small icon to the left of a c
 | `TeamMatches` | MatchId, Team, Opponent, Result, Shootout | Tournament, GoalsFor, GoalsAgainst | Date | |
 | `Goals` | MatchId, Team, Opponent, Scorer, MinuteBand | Tournament, Minute, MinuteBandOrder | | OwnGoal, Penalty |
 
-`Tournament` is a year such as `2022`. Keep it as a whole number, so that the small line chart can fit every year without a scroll bar.
+`Tournament` is a year such as `2022`. Keep it as a whole number, so that the line chart spaces the years correctly. It leaves the gap for 1942 and 1946, when there was no World Cup.
 
 `StepOrder` is blank for teams that haven't won the World Cup. Power BI shows those blanks as `null`.
 
@@ -100,26 +117,65 @@ Power BI may show the same link the other way round, as **Many to one (\*:1)** f
 
 **Check.** Select **Model view** on the left. You should see two lines. Both start at `Teams`, with `1` at the `Teams` end and `*` at the other end. No line joins `TeamMatches` to `Goals`.
 
-## 4. Set two column options
+## 4. Add columns and a table for the map
+
+### Set two options
 
 `MinuteBand` holds labels such as `16 to 30`. Labels sort by alphabet, which would put `106 to 120` straight after `1 to 15`.
 
 1. Select **Report view** on the left.
 2. In the **Data** pane on the right, open `Goals` and select the name `MinuteBand`. Don't tick its box.
 3. On the **Column tools** ribbon, select **Sort by column** > **MinuteBandOrder**.
-4. Open `TeamMatches` and select the name `Tournament`. On the **Column tools** ribbon, set **Summarization** to **Don't summarize**. This stops Power BI from adding years together.
+4. Open `TeamMatches` and select the name `Tournament`. On the **Column tools** ribbon, set **Summarization** to **Don't summarize**. This stops Power BI from adding years together. Do the same for `Tournament` in `Goals`.
+
+### Add three columns
+
+A calculated column adds one value to every row. These three join several values into one line of text, so that a table can show them.
+
+For each one, right-click the table in the **Data** pane and select **New column**. Replace the text in the formula bar with the formula and press Enter. The `&` sign joins text.
+
+In `TeamMatches`:
+
+```dax
+Win Line = TeamMatches[Tournament] & " " & TeamMatches[Team] & " " & TeamMatches[GoalsFor] & " to " & TeamMatches[GoalsAgainst] & " " & TeamMatches[Opponent]
+```
+
+It gives lines such as `1978 Argentina 6 to 0 Peru`.
+
+In `Goals`:
+
+```dax
+Player = Goals[Scorer] & ", " & Goals[Team]
+```
+
+It gives names such as `Lionel Messi, Argentina`.
+
+```dax
+Player Match = Goals[Tournament] & " " & Goals[Scorer] & " v " & Goals[Opponent]
+```
+
+It gives lines such as `1994 Oleg Salenko v Cameroon`.
+
+### Add the Places table
+
+1. On the **Modeling** ribbon, select **New table**.
+2. Enter this formula:
+
+```dax
+Places = SELECTCOLUMNS(Teams, "Place", Teams[Team])
+```
+
+`SELECTCOLUMNS` copies the team names into a new table, in a column called `Place`.
+
+The maps need this second list of teams. When the web page chooses Argentina, it filters `Teams`, and every other team disappears from that table. The map must still colour Brazil, Germany and the other opponents. `Places` has no link to `Teams`, so the filter doesn't reach it and all 86 names stay.
+
+**Check.** Open **Model view**. `Places` must have no line to any other table. If Power BI drew one, right-click the line and select **Delete**. In **Table view**, `Places` has 86 rows.
 
 ## 5. Write the measures
 
-A measure is a formula that Power BI works out again for every bar, card and filter. The formula language is called DAX.
+A measure is a formula that Power BI works out again for every number, bar, country and filter. The formula language is called DAX.
 
-For each measure:
-
-1. In the **Data** pane, select the table named in the heading below.
-2. On the **Home** ribbon, select **New measure**.
-3. Replace all the text in the formula bar with the formula. Press Enter.
-
-To set the number of decimals, select the measure and use the **Measure tools** ribbon.
+For each measure, right-click the table named in the heading, select **New measure**, replace the text in the formula bar and press Enter. There are 21, and you paste each one.
 
 ### In the TeamMatches table
 
@@ -139,39 +195,77 @@ This adds the goals each team scored. With no team chosen, the two rows of a mat
 Goals per Match = DIVIDE([Goals Scored], [Matches])
 ```
 
-This divides one measure by the other. `DIVIDE` returns a blank instead of an error when there are no matches. Set it to 2 decimal places.
+`DIVIDE` returns a blank instead of an error when there are no matches. With this measure selected, use the **Measure tools** ribbon to set it to 2 decimal places.
 
 ```dax
-Wins = CALCULATE([Matches], TeamMatches[Result] = "Win")
+Wins = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Win") + 0)
 ```
 
 ```dax
-Draws = CALCULATE([Matches], TeamMatches[Result] = "Draw")
+Draws = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Draw") + 0)
 ```
 
 ```dax
-Losses = CALCULATE([Matches], TeamMatches[Result] = "Loss")
+Losses = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Loss") + 0)
 ```
 
-`CALCULATE` works out a measure again with an extra filter. Here it counts matches, using only the rows with that result.
+`CALCULATE` works out a measure again with an extra filter. Here it counts only the matches with that result. `+ 0` turns a blank into the number 0. `IF` keeps the result blank when there were no matches at all, so a year that a team missed doesn't appear.
 
-These three make most sense with a team chosen. With no team, every match that someone won has one winning row and one losing row. `Wins` and `Losses` are then the same number, and adding all three counts those matches twice.
+A match decided by a penalty shootout counts as a draw. With no team chosen, every win is also a loss for the other side, so `Wins` and `Losses` are the same number.
 
-A match decided by a penalty shootout counts as a draw in this data.
+```dax
+Win Margin = MAXX(FILTER(TeamMatches, TeamMatches[Result] = "Win"), TeamMatches[GoalsFor] - TeamMatches[GoalsAgainst])
+```
+
+`FILTER` keeps the rows that are wins. `MAXX` works out the goal difference on each of those rows and returns the largest.
+
+```dax
+Win Order = MAXX(FILTER(TeamMatches, TeamMatches[Result] = "Win"), TeamMatches[GoalsFor] - TeamMatches[GoalsAgainst] + TeamMatches[Tournament] / 10000 + TeamMatches[GoalsFor] / 1000000)
+```
+
+This is only for choosing the top five. It is the margin plus a tiny extra for a later year and for more goals. Without the extra, a "top 5" filter shows every win that ties for fifth place. You won't see this number on the page.
 
 ### In the Goals table
 
 ```dax
-All Goals = COUNTROWS(Goals)
+All Goals = COUNTROWS(Goals) + 0
 ```
 
 This counts rows, and each row is one goal. Own goals are included, for the team that gained them.
 
 ```dax
+Penalties = CALCULATE([All Goals], Goals[Penalty] = TRUE())
+```
+
+These are penalties scored during play. Shootout kicks are not in the data.
+
+```dax
+Own Goals = CALCULATE([All Goals], Goals[OwnGoal] = TRUE())
+```
+
+With a team chosen, this counts own goals by its opponents, because those goals went to the chosen team.
+
+```dax
 Player Goals = CALCULATE(COUNTROWS(Goals), Goals[OwnGoal] = FALSE())
 ```
 
-This counts goals without own goals. Use it for top scorers, so that a player gets no credit for scoring against their own team.
+This leaves out own goals, so that a player gets no credit for scoring against their own team.
+
+```dax
+Goals in One Match = MAXX(VALUES(Goals[MatchId]), [Player Goals])
+```
+
+`VALUES` lists the matches. `MAXX` works out the goals in each match and returns the largest. It matters because Germany played Hungary twice in 1954, and the two matches must not be added together.
+
+```dax
+Scorer Order = IF([Player Goals] > 0, [Player Goals] + MAX(Goals[Tournament]) / 10000 + MAX(Goals[Minute]) / 10000000)
+```
+
+```dax
+Match Order = IF([Goals in One Match] > 0, [Goals in One Match] + MAX(Goals[Tournament]) / 10000 + MAX(Goals[Minute]) / 10000000)
+```
+
+These two break ties, in the same way as `Win Order`. A later tournament comes first, then a later minute.
 
 ### In the Teams table
 
@@ -181,143 +275,286 @@ Chosen Team = SELECTEDVALUE(Teams[Team], "All teams")
 
 `SELECTEDVALUE` returns the team's name when exactly one team is chosen. Otherwise it returns the text `All teams`.
 
-## 6. Import the theme and build the Overview page
+### In the Places table
+
+These five drive the maps. The map asks for a colour once for each place.
+
+```dax
+Place Goals = CALCULATE([Goals Scored], TREATAS(VALUES(Places[Place]), Teams[Team]))
+```
+
+`TREATAS` takes the place that the map is asking about and uses it as the team filter. `CALCULATE` then replaces the web page's team filter with it. So this gives every country its own goals, even while Argentina is chosen.
+
+```dax
+Place Balance =
+IF(
+    HASONEVALUE(Teams[Team]),
+    CALCULATE([Wins] - [Losses], TREATAS(VALUES(Places[Place]), TeamMatches[Opponent])),
+    CALCULATE([Wins] - [Losses], TREATAS(VALUES(Places[Place]), Teams[Team]))
+)
+```
+
+`HASONEVALUE` asks whether one team is chosen. If so, the place is used as the opponent. The team filter stays, so the answer is the chosen team's wins minus losses against that place. If no team is chosen, the place is used as the team, and the answer is that team's own wins minus losses. The result is blank when there were no matches.
+
+```dax
+Goals Colour =
+VAR PlaceGoals = [Place Goals]
+RETURN
+SWITCH(
+    TRUE(),
+    SELECTEDVALUE(Places[Place]) = [Chosen Team], "#1F3FA0",
+    PlaceGoals >= 100, "#4A0E07",
+    PlaceGoals >= 50, "#8E2516",
+    PlaceGoals >= 20, "#B73D28",
+    PlaceGoals >= 1, "#D96F54",
+    "#F7F8F4"
+)
+```
+
+`VAR` stores a number to use again. `SWITCH(TRUE(), ...)` goes down the list and returns the colour of the first line that is true. The codes that start with `#` are colours. The last one is the pale colour of a country with no goals.
+
+```dax
+Record Colour =
+VAR Balance = [Place Balance]
+RETURN
+SWITCH(
+    TRUE(),
+    SELECTEDVALUE(Places[Place]) = [Chosen Team], "#1A1F2B",
+    ISBLANK(Balance), "#F7F8F4",
+    Balance > 0, "#1F3FA0",
+    Balance < 0, "#D3402A",
+    "#7C858B"
+)
+```
+
+The chosen team is black, more wins is blue, more losses is red, and level is grey. `ISBLANK` comes first because DAX treats a blank as 0, which would otherwise count as level.
+
+```dax
+Record Title = IF(HASONEVALUE(Teams[Team]), [Chosen Team] & " against each opponent", "Each team's own record")
+```
+
+This gives the second map a title that fits what it shows.
+
+**Check.** There should be 8 measures in `TeamMatches`, 7 in `Goals`, 1 in `Teams` and 5 in `Places`. That is 21. A red or yellow mark next to a name means the formula has a mistake.
+
+## 6. Import the theme and set up the pages
 
 ### Theme
 
-1. On the **Design** ribbon, select **Import theme**. In some versions it is on the **View** ribbon, at the bottom of the **Themes** list.
-2. Open `C:\Projects\AirBI\docs\airbi-theme.json`. Power BI should say that the import worked, and the page should turn dark.
+1. On the **Design** ribbon, select **Import theme**.
+2. Open `C:\Projects\AirBI\docs\airbi-theme.json`. Power BI should say that the import worked.
 
 If Power BI shows an error, copy the message to Claude and don't go on. The rest of the guide relies on this theme.
 
-### Page
-
-To place anything exactly, select it. In the **Visualizations** pane, select **Format visual** > **General** > **Properties**. Type the numbers under **Size** and **Position**. If **Lock aspect ratio** is on, turn it off first.
+### Overview page background
 
 1. Right-click the page tab at the bottom and select **Rename page**. Type `Overview`.
 2. Click an empty part of the page. In the **Visualizations** pane, select **Format page** > **Canvas settings**. Check that the type is **16:9** and the size is 1280 by 720.
+3. Open **Canvas background**. Next to **Image**, select the file button and open `C:\Projects\AirBI\docs\images\background-overview.png` **(not confirmed)**.
+4. Set **Image fit** to **Fit** **(not confirmed)** and **Transparency** to **0**. The picture stays invisible until the transparency is 0.
 
-### Heading and team name
+You should see the blue column on the left, an empty frame with a map key in it, and the source line at the bottom.
 
-1. On the **Insert** ribbon, select **Text box**. Type `World Cup 1930 to 2026 | Overview`. Select the text and set its size to 14.
-2. Set Horizontal 24, Vertical 20, Width 1232, Height 36.
-3. Click an empty part of the page. Select the **Card** visual in the **Visualizations** pane. Drag `Chosen Team` into **Values**.
-4. Select **Format visual** > **Visual**. In the **Style** list at the top, choose **Team name**. The name turns amber and its label goes away.
-5. Set Horizontal 24, Vertical 60, Width 1232, Height 72.
+### How to place a visual
 
-### Main chart
+You type every position in this guide. Select the visual. In the **Visualizations** pane, select **Format visual** > **General** > **Properties**. Type the numbers under **Size** and **Position**. If **Lock aspect ratio** is on, turn it off first.
 
-1. Click an empty part of the page. Select **Clustered column chart**.
-2. Drag `Tournament` from the `TeamMatches` table into **X-axis**.
-3. Drag `Goals Scored` into **Y-axis**, then `Matches` below it. The first one gets the amber colour.
-4. Select **More options** (...) on the chart. Select **Sort axis** > **Tournament**, then **Sort axis** > **Sort ascending**.
-5. Set Horizontal 24, Vertical 144, Width 880, Height 495.
-6. Under **Format visual** > **General** > **Title**, type `Goals and matches by tournament`.
+Before you add a new visual, always click an empty part of the page. Otherwise Power BI changes the selected visual.
 
-### Big numbers
+To rename a field in one visual, double-click its name in the **Visualizations** pane and type the new name. The measure keeps its own name.
 
-1. Click an empty part of the page. Select the **Card** visual.
-2. Drag `Matches`, `Goals Scored` and `Goals per Match` into **Values**. The theme stacks them from top to bottom.
-3. Set Horizontal 920, Vertical 144, Width 336, Height 270.
+## 7. Build the Overview page
 
-If the numbers sit side by side, open **Format visual** > **Visual** > **Multi-card layout** and set **Columns** to 1. If you see 3K instead of 3,028, open **Callout values** > **Values** and set **Display units** to **None**.
+### Team name
+
+1. Select the **Card** visual. Drag `Chosen Team` into **Values**.
+2. Select **Format visual** > **Visual**. In the **Style** list at the top, choose **Team name**.
+3. Set Horizontal 24, Vertical 92, Width 304, Height 92.
+
+Long names such as `Bosnia and Herzegovina` use two lines.
+
+### Three numbers
+
+1. Select the **Card** visual again. Drag `Matches`, `Goals Scored` and `Goals per Match` into **Values**.
+2. Rename `Goals Scored` to `Goals`, and `Goals per Match` to `Per match`.
+3. Set Horizontal 24, Vertical 188, Width 304, Height 80.
+
+The numbers should sit side by side. If a number ends in dots, open **Format visual** > **Visual** > **Callout values** and lower the text size to 20. If you see 3K instead of 3,028, set **Display units** to **None**.
 
 ### Goals per match chart
 
-This number is much smaller than the other two, so it gets its own chart and scale.
+1. Select **Line chart**. Drag `Tournament` from `TeamMatches` into **X-axis** and `Goals per Match` into **Y-axis**.
+2. Under **Format visual** > **General** > **Title**, type `Goals per match`.
+3. Set Horizontal 24, Vertical 284, Width 304, Height 240.
 
-1. Click an empty part of the page. Select **Line chart**.
-2. Drag `Tournament` from `TeamMatches` into **X-axis** and `Goals per Match` into **Y-axis**.
-3. Set the title to `Goals per match`.
-4. Set Horizontal 920, Vertical 430, Width 336, Height 209.
+### Map
 
-### Source line
+1. Select **Shape map**. Drag `Place` from `Places` into **Location**. Leave the other boxes empty.
+2. Set Horizontal 376, Vertical 24, Width 880, Height 495.
+3. In **Format visual** > **Visual** > **Map settings**, set **Map type** to **Custom map**. Select **Add a map type** and open `C:\Projects\AirBI\docs\map\world-cup-teams.topojson`.
+4. Set **Projection** to **Mercator**. Check that **Zoom** > **Auto zoom** is off **(not confirmed)**.
+5. Open **Colors** > **Location**. Select **fx** next to **Default**. Set **Format style** to **Field value**, and choose `Goals Colour` under **What field should we base this on?**. Select **OK**.
+6. Set the title to `Goals scored by each team`.
+7. In **Format visual** > **General** > **Alt text**, type `World map. Darker red means more World Cup goals. The chosen team is blue.` A screen reader reads this aloud.
 
-1. On the **Insert** ribbon, select **Text box**. Type `Source: martj42/international_results, CC0. Shootouts count as draws.` Set the text size to 11.
-2. Set Horizontal 24, Vertical 656, Width 1232, Height 40.
+**Check.** Eight teams are in the darkest colour: Argentina, Brazil, England, France, Germany, Italy, Netherlands and Spain. England is dark and Wales is light, so the two are separate. China, Indonesia, and Trinidad and Tobago are pale, because they have played but never scored.
 
-**Check.** Point at a bar or at the line to see its number.
+### Labels for the former countries
 
-| | Matches | Goals Scored | Goals per Match |
+Three squares in the Pacific Ocean stand for countries that no longer exist. A Shape map can't write names on its shapes, so add text boxes on top.
+
+1. On the **Insert** ribbon, select **Text box**. Type `Former countries` in bold, size 10. Set Horizontal 404, Vertical 356, Width 150, Height 24.
+2. Add three more text boxes, size 10, Width 130, Height 24, Horizontal 428. Type `Czechoslovakia` at Vertical 380, `German DR` at 413 and `Yugoslavia` at 446.
+3. Drag each one until it lines up with its square. The top square is Czechoslovakia, then German DR, then Yugoslavia. Point at a square to check its name.
+
+### Table along the bottom
+
+1. Select the **Matrix** visual. Drag `Tournament` from `TeamMatches` into **Columns**. Drag `Goals Scored`, `Matches` and `Goals per Match` into **Values**. Leave **Rows** empty.
+2. Rename `Goals Scored` to `Goals`, and `Goals per Match` to `Goals per match`.
+3. Set Horizontal 24, Vertical 544, Width 1232, Height 156. Set the title to `Tournament by tournament`.
+4. The three names should be on the left, with one column for each year. If they are not, search the format settings for `rows` and turn on **Switch values to rows** **(not confirmed)**.
+5. If a **Total** column shows, turn off both options under **Column subtotals** and **Row subtotals** **(not confirmed)**.
+6. All 23 years should fit without a scroll bar. If they don't, open **Layout** > **Column width**, set **Auto-size behavior** to **Fixed width** and lower **Default width** from 47 to 45. If the names on the left are cut off, drag the right edge of the first column.
+
+Now shade each row, so that high and low years stand out.
+
+1. In the **Visualizations** pane, right-click `Goals` and select **Conditional formatting** > **Background color**.
+2. Set **Format style** to **Gradient**. Keep the lowest and highest value. Open each colour, select **More colors** and type the code from this table. Select **OK**.
+3. Repeat for the other two.
+
+| Row | Minimum colour | Maximum colour |
+|---|---|---|
+| `Goals` | `#FBEDE7` | `#E8866C` |
+| `Matches` | `#EDF0F9` | `#8FA3E0` |
+| `Goals per match` | `#F4F5F1` | `#AEB6BA` |
+
+**Check.**
+
+| | Matches | Goals | Goals per match |
 |---|---|---|---|
-| All tournaments | 1,068 | 3,028 | 2.84 |
-| 1930 | 18 | 70 | 3.89 |
-| 2026 | 104 | 308 | 2.96 |
+| All tournaments, in the blue column | 1,068 | 3,028 | 2.84 |
+| 1930, in the table | 18 | 70 | 3.89 |
+| 1954, in the table | 26 | 140 | 5.38 |
+| 2026, in the table | 104 | 308 | 2.96 |
 
-The chart should have 23 tournaments. If Matches shows 2,136, the formula is counting rows instead of different matches.
+If Matches shows 2,136, the formula is counting rows instead of different matches.
 
-## 7. Build the Team record page
+## 8. Build the Team record page
 
 Copying the page keeps every position the same.
 
-1. Right-click the `Overview` tab and select **Duplicate page**. Rename the copy `Team record`. Change the heading text to `World Cup 1930 to 2026 | Team record`.
-2. Delete the small line chart.
-3. Select the main chart. In the **Visualizations** pane, select **Stacked column chart**.
-4. Keep `Tournament` in **X-axis**. Remove everything from **Y-axis**, then add `Wins`, `Draws` and `Losses` in that order.
-5. Change the title to `Wins, draws and losses by tournament`.
-6. Check that the chart still sorts by `Tournament`, ascending, and is still at 24, 144, 880 by 495.
-7. Select the big numbers card. Remove its three values and add `Wins`, `Draws` and `Losses`. Set its Height to 495.
-8. With the card selected, choose **Large numbers** in the **Style** list.
+1. Right-click the `Overview` tab and select **Duplicate page**. Rename the copy `Team record`.
+2. In **Format page** > **Canvas background**, remove the picture and add `background-team-record.png`. Set **Image fit** to **Fit** and **Transparency** to **0** again.
+3. Select the three numbers. Remove all three values and add `Wins`, `Draws` and `Losses`.
+4. Select the map. Open **Colors** > **Location** > **fx** and choose `Record Colour` instead of `Goals Colour`.
+5. Open **General** > **Title** and select **fx** next to the text. Choose `Record Title` and select **OK**.
+6. Set the map's alt text to `World map. Blue means more wins than losses, red means more losses, grey means level. The chosen team is black.`
+7. Select the table along the bottom. Remove its values and add `Wins`, `Draws` and `Losses`. Shade them with the colours below.
 
-**Check with no team chosen.** Wins 830, Draws 238, Losses 830. Wins plus Draws is 1,068, the number of matches.
+| Row | Minimum colour | Maximum colour |
+|---|---|---|
+| `Wins` | `#EDF0F9` | `#8FA3E0` |
+| `Draws` | `#F4F5F1` | `#AEB6BA` |
+| `Losses` | `#FBEDE7` | `#E8866C` |
 
-## 8. Build the Goals page
+### Biggest wins
 
-1. Duplicate `Team record` and rename the copy `Goals`. Change the heading text to `World Cup 1930 to 2026 | Goals`.
-2. Delete the main chart and the big numbers card.
+1. Delete the small line chart.
+2. Select the **Table** visual. Drag `Win Line` and `Win Margin` into **Columns**. Rename them `Match` and `Margin`.
+3. Set Horizontal 24, Vertical 284, Width 304, Height 240. Set the title to `Biggest wins`.
+4. In the **Filters** pane, open `Win Line` under **Filters on this visual**. Set **Filter type** to **Top N**, **Show items** to **Top** and `5`. Drag `Win Order` into **By value**. Select **Apply filter**.
+5. Select the `Margin` heading until the largest is at the top. Hold Shift and select the `Match` heading until the latest year comes first among equal margins **(not confirmed)**.
+
+**Check with no team chosen.** Wins 830, Draws 238, Losses 830. Wins plus Draws is 1,068, the number of matches. The biggest wins are these:
+
+| Match | Margin |
+|---|---|
+| 1982 Hungary 10 to 1 El Salvador | 9 |
+| 1974 Yugoslavia 9 to 0 DR Congo | 9 |
+| 1954 Hungary 9 to 0 South Korea | 9 |
+| 2002 Germany 8 to 0 Saudi Arabia | 8 |
+| 1950 Uruguay 8 to 0 Bolivia | 8 |
+
+The map is titled `Each team's own record`. It has 19 blue teams, 62 red teams and 5 grey teams. The grey ones are Cuba, German DR, Romania, Turkey and Ukraine.
+
+## 9. Build the Goals page
+
+1. Duplicate `Team record` and rename the copy `Goals`. Change the background to `background-goals.png`, with **Fit** and transparency 0.
+2. Delete the map, its four text boxes and the table along the bottom.
+3. Select the three numbers. Replace the values with `All Goals`, `Penalties` and `Own Goals`. Rename them `Goals`, `Penalties` and `Own goals`.
 
 ### Main chart, top scorers
 
-1. Click an empty part of the page. Select **Clustered bar chart**.
-2. Drag `Scorer` into **Y-axis** and `Player Goals` into **X-axis**.
-3. Keep the chart selected. In the **Filters** pane, open `Scorer` under **Filters on this visual**.
-4. Set **Filter type** to **Top N**. Set **Show items** to **Top** and `10`. Drag `Player Goals` into **By value**. Select **Apply filter**.
-5. Select **More options** (...) > **Sort axis** > **Player Goals**, then **Sort descending**.
-6. Set the title to `Top scorers`.
-7. Set Horizontal 24, Vertical 144, Width 880, Height 495.
+1. Select **Clustered bar chart**. Drag `Player` into **Y-axis** and `Player Goals` into **X-axis**.
+2. In the **Filters** pane, open `Player` under **Filters on this visual**. Set **Filter type** to **Top N**, **Show items** to **Top** and `11`. Drag `Scorer Order` into **By value**. Select **Apply filter**.
+3. Select **More options** (...) > **Sort axis** > **Player Goals**, then **Sort descending**.
+4. Set the title to `Top scorers`.
+5. Set Horizontal 376, Vertical 24, Width 880, Height 495.
 
-Players who tie for tenth place all appear, so the chart can have more than 10 bars.
+The chart shows 11 players because three share ninth place with 11 goals. For one team, ties at the bottom go to the player who scored most recently.
 
-### Big number
+### Most goals in one match
 
-1. Click an empty part of the page. Select the **Card** visual and drag `All Goals` into **Values**.
-2. Set Horizontal 920, Vertical 144, Width 336, Height 106.
+1. Select the `Biggest wins` table. Remove both columns. Add `Player Match` and `Goals in One Match`. Rename them `Player` and `Goals`.
+2. In the **Filters** pane, open `Player Match`. Set **Top N**, **Top** `5`, with `Match Order` in **By value**. Select **Apply filter**.
+3. Sort by `Goals`, largest first. Hold Shift and sort by `Player`, latest year first **(not confirmed)**.
+4. Set the title to `Most goals in one match`.
 
-### Smaller chart, minutes
+### Goals by minute
 
-1. Click an empty part of the page. Select **Clustered bar chart**.
-2. Drag `MinuteBand` into **Y-axis** and `All Goals` into **X-axis**.
-3. Select **More options** (...) > **Sort axis** > **MinuteBand**, then **Sort ascending**. `1 to 15` should be at the top.
-4. Set the title to `Goals by minute`.
-5. Set Horizontal 920, Vertical 266, Width 336, Height 373.
+1. Select **Clustered column chart**. Drag `MinuteBand` into **X-axis** and `All Goals` into **Y-axis**.
+2. Select **More options** (...) > **Sort axis** > **MinuteBand**, then **Sort ascending**. `1 to 15` should be on the left.
+3. Set the title to `When the goals were scored, by minute`.
+4. Set Horizontal 24, Vertical 544, Width 1232, Height 156.
 
 The source records stoppage time goals as minute 45 or 90. That is part of the reason why `76 to 90` is so high. The last two bands are extra time, which most matches don't have.
 
-**Check with no team chosen.** The scorers and minutes should match the mock-up of the Goals page. Kylian Mbappé leads with 22, then Lionel Messi with 21. There are 11 bars, because three players tie for ninth place with 11 goals. The big number is 3,028.
+**Check with no team chosen.**
 
-## 9. Test one team on all three pages
+| What | Expected |
+|---|---|
+| Three numbers | Goals 3,028, Penalties 230, Own goals 68 |
+| Top scorers | Kylian Mbappé 22, Lionel Messi 21, Miroslav Klose 16, Ronaldo 15 |
+| Most goals in one match | Oleg Salenko 5, in 1994. Four players follow with 4. |
+| Minutes, left to right | 388, 422, 461, 493, 525, 660, 37, 42 |
 
-1. In the **Data** pane, open the `Teams` table. Drag `Team` to **Filters on all pages** in the **Filters** pane.
+Players with the same number of goals may be in a different order from the mock-up.
+
+## 10. Test one team on all three pages
+
+1. In the **Data** pane, open the `Teams` table. Drag `Team` to **Filters on all pages** in the **Filters** pane. Use `Team` from `Teams`, and not `Place`.
 2. Tick **Argentina**.
-3. Open each page. The team name at the top should say `Argentina`.
+3. Open each page. The team name should say `Argentina`.
 
 **Check.**
 
 | Page | Argentina |
 |---|---|
-| Overview | Matches 96, Goals Scored 171, Goals per Match 1.78 |
-| Team record | Wins 54, Draws 17, Losses 25 |
-| Goals, top scorers | Lionel Messi 21, Gabriel Batistuta 10, Guillermo Stábile 8, Diego Maradona 8 |
-| Goals, big number | All Goals 171 |
-| Goals, minutes | `76 to 90` is the highest, with 38 |
+| Overview, numbers | Matches 96, Goals 171, Per match 1.78 |
+| Overview, map | Argentina is blue. All other teams keep their red shades. |
+| Overview, table | 19 tournaments. 1930 has 18 goals in 5 matches. |
+| Team record, numbers | Wins 54, Draws 17, Losses 25 |
+| Team record, map | The title is `Argentina against each opponent`. Argentina is black, 30 opponents are blue, 10 are red and 5 are grey. The other 40 teams are pale. |
+| Team record, grey teams | German DR, Iceland, Spain, Uruguay and Yugoslavia |
+| Team record, biggest wins | 6 to 0 Serbia, 6 to 0 Peru, 5 to 0 Jamaica, 6 to 1 United States, 4 to 0 Greece |
+| Goals, numbers | Goals 171, Penalties 13, Own goals 3 |
+| Goals, top scorers | Lionel Messi 21, Gabriel Batistuta 10, Diego Maradona 8, Guillermo Stábile 8 |
+| Goals, minutes | 22, 27, 26, 29, 20, 38, 3, 6 |
 
-If a page doesn't change, check the relationships in section 3. Also check that the filter uses `Team` from `Teams`, and not from another table.
+If the opponents disappear from the second map, check that **Location** uses `Place` from `Places`, and that `Places` has no line to another table.
 
-Also try a team with no wins, such as Haiti. The Wins number should be 0, not blank. If it is blank, select the card, open **Format visual** > **Visual** > **Callout values** > **Values** and set **Show blank as** to `0`.
+If a number doesn't change, check the relationships in section 3.
+
+Now try two more teams.
+
+- **Haiti** has no wins. The numbers should be 0, 0 and 6, with 0 instead of a blank. `Biggest wins` is empty. The map shows 6 red opponents.
+- **Yugoslavia** no longer exists. Its square in the Pacific Ocean is blue on Overview and black on Team record. The numbers are Wins 14, Draws 7, Losses 12.
 
 Now remove `Team` from **Filters on all pages**. The web page adds its own team filter. A team saved in the report, or a team slicer on a page, could combine with it and leave the page empty.
 
-## 10. Save and check what Git sees
+The web page also changes the pages. Don't add page buttons to the report.
+
+## 11. Save and check what Git sees
 
 1. Check that the page tabs read `Overview`, `Team record`, `Goals` from left to right. Drag a tab to move it.
 2. Open the `Overview` page and press Ctrl+S. The report opens on the page that was open when you saved.
@@ -327,13 +564,13 @@ The list should include files from `report/AirBI.Report` and `report/AirBI.Seman
 
 The project files contain the path `C:\Projects\AirBI\data`. Someone with the repo in another folder must change it under **Transform data** > **Data source settings**.
 
-## 11. Publish
+## 12. Publish
 
 1. On the **Home** ribbon, select **Publish**. Save if it asks.
 2. Sign in with your Power BI account if it asks.
 3. Select the workspace `AirBI`, then **Select**.
 4. When it finishes, select the link to open the report in your browser.
-5. Check that the Overview page shows 1,068 matches and 3,028 goals, and that all three pages are in order.
+5. Check that the Overview page shows 1,068 matches and 3,028 goals, that both maps show, and that all three pages are in order.
 
 Publishing again with the same name replaces the published report. If your test report is also named `AirBI`, rename this project before you publish.
 
@@ -353,3 +590,11 @@ The address of the open report contains `/groups/`, then the workspace ID, then 
 - [Report filters](https://learn.microsoft.com/en-us/power-bi/create-reports/power-bi-report-add-filter)
 - [Power BI projects](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview)
 - [Publish from Power BI Desktop](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-upload-desktop-files)
+- [Shape map](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-shape-map)
+- [Conditional formatting](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-conditional-formatting)
+- [Titles from a measure](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-conditional-format-visual-titles)
+- [Matrix visual](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-matrix-visual)
+- [Table visual](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-tables)
+- [Calculated tables](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-calculated-tables)
+- [Canvas background](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-visual-elements-for-reports)
+- [CALCULATE](https://learn.microsoft.com/en-us/dax/calculate-function-dax) and [TREATAS](https://learn.microsoft.com/en-us/dax/treatas-function-dax)
