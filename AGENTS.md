@@ -30,7 +30,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 ## Key decisions
 
 - Power BI "embed for your organization" (user owns data). Every viewer needs access to the report, so this can't be the public demo.
-- MediaPipe has no swipe gesture. Our control logic detects swipes from hand positions.
+- MediaPipe has no swipe gesture. Our control logic detects swipes from the tips of the index and middle fingers, which must be straight. The distance is measured in palm sizes, so it works near and far from the camera.
 - Voice uses the browser's speech recognition, not Azure. It is free and needs no key.
 - Gestures and voice must each work without the other.
 - The Power BI workspace is named `AirBI`.
@@ -43,7 +43,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 - Data is `martj42/international_results` (CC0), cut down to World Cup matches. The source commit is pinned.
 - Penalty shootouts count as draws. Own goals count for the team that gained them and for no scorer. `data/README.md` has every data rule.
 - The control logic in `src/controls.ts` drives the `Report` interface in `src/report.ts`. The Power BI adapter and the stand-in both implement it.
-- `src/camera.ts` is the only file that knows MediaPipe. It mirrors the hand position, names the Pose and sends both to the control logic. The Swipe and Pose thresholds are at the top of `src/controls.ts`. The lowest score for a Pose is in `src/camera.ts`.
+- `src/camera.ts` is the only file that knows MediaPipe. It mirrors the hand position, finds the fingertips, names the Pose and sends them to the control logic. The Swipe and Pose thresholds are at the top of `src/controls.ts`. The lowest score for a Pose is in `src/camera.ts`.
 - A Pose counts after half a second and must be released before it counts again. The same pause follows a Swipe and a Pose.
 - "Next team" steps through the eight winners in `src/report.ts`. With no team, or a team outside the eight, it goes to Brazil.
 - `report.team` is the team asked for last, and the next step starts from it. The screen shows the team from `onTeamChange`, which runs when Power BI has accepted the filter.
@@ -78,7 +78,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 - Sign-in and Power BI loading have not been tried with a real account yet.
 - MSAL can't tell when the sign-in window is closed. The page asks the person to select the button again.
 - `npm run build` copies the IDs from `.env.local` into `dist/`. Don't publish that build.
-- The Swipe and Pose thresholds are first guesses. They have not been tried with a real moving hand. The three Poses were only tried with photos.
+- The Swipe thresholds are first guesses for fingertips and have not been tried with a real hand. Ivan tried the Poses and voice, and they work well.
 - The zoom has not been tried with the real Power BI report. Check that the page fills the frame with no grey margin and that the chart is sharp.
 - The team filter has not been tried with the real Power BI report. Check that the charts change, that a reset brings all teams back, and what happens when the column is missing.
 - A team slicer on a page combines with the team filter. If they name different teams, the page is empty. A reset doesn't clear the slicer.
@@ -88,6 +88,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 - Only one tab can listen at a time. Starting voice in a second tab may stop the first.
 - A hand that rests as a closed fist for half a second counts as a reset.
 - Moving a hand out of view sideways and fast counts as a Swipe.
+- A Swipe now needs less travel than the first version did, so talking with open hands may change the page. Raise `distance` in `src/controls.ts` if it does.
 - MediaPipe writes "INFO: Created TensorFlow Lite XNNPACK delegate for CPU" to the console as an error. It is harmless.
 - Microsoft's pages don't say whether Shape map works in a report embedded in our page. Test that before building the full report. The fallback is Azure Maps, in `docs/test-map.md`.
 - The Fabric trial ends around 25 February 2027. After that, viewing the report needs a paid licence.

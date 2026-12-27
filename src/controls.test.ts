@@ -31,7 +31,22 @@ function moveHand([x1, y1]: Point, [x2, y2]: Point, ms: number, framesPerSecond 
   for (let frame = 1; frame <= frames; frame++) {
     time += 1000 / framesPerSecond;
     const part = frame / frames;
-    controls.readHand({ time, x: x1 + (x2 - x1) * part, y: y1 + (y2 - y1) * part, pose });
+    const at = { x: x1 + (x2 - x1) * part, y: y1 + (y2 - y1) * part };
+    controls.readHand({ time, ...at, pose, fingers: { ...at, palmSize: 0.25 } });
+  }
+}
+
+/** Turns the hand around a still wrist. An angle of 0 points up, and a positive angle leans to the person's right. */
+function turnHand(from: number, to: number, ms: number, palmSize = 0.18, straight = true) {
+  const frames = Math.round((ms / 1000) * 30);
+  for (let frame = 1; frame <= frames; frame++) {
+    time += 1000 / 30;
+    const angle = ((from + ((to - from) * frame) / frames) * Math.PI) / 180;
+    const along = (length: number) => ({
+      x: 0.7 + length * palmSize * Math.sin(angle),
+      y: 0.7 - length * palmSize * Math.cos(angle),
+    });
+    controls.readHand({ time, ...along(0.6), fingers: straight ? { ...along(2), palmSize } : undefined });
   }
 }
 const holdHand = (at: Point, ms: number, framesPerSecond?: number) => moveHand(at, at, ms, framesPerSecond);
@@ -62,6 +77,43 @@ test.each([10, 15, 60])("a swipe counts once at %i frames per second", (framesPe
   moveHand(right, left, 300, framesPerSecond);
   holdHand(left, 2000, framesPerSecond);
   expect(gestures).toEqual(["Swipe left"]);
+});
+
+test.each([
+  ["near the camera", 0.3],
+  ["far from the camera", 0.1],
+])("a flick of the fingers %s changes the page once, both ways", (_, palmSize) => {
+  turnHand(20, 20, 500, palmSize);
+  turnHand(20, -30, 200, palmSize);
+  turnHand(-30, 20, 300, palmSize);
+  turnHand(20, 20, 1500, palmSize);
+  expect(gestures).toEqual(["Swipe left"]);
+
+  turnHand(20, -20, 1500, palmSize);
+  turnHand(-20, 30, 200, palmSize);
+  expect(gestures).toEqual(["Swipe left", "Swipe right"]);
+});
+
+test("a small move the other way before a flick does not change its direction", () => {
+  turnHand(0, 0, 500);
+  turnHand(0, 25, 200);
+  turnHand(25, -30, 200);
+  expect(gestures).toEqual(["Swipe left"]);
+});
+
+test("small finger movements do nothing", () => {
+  turnHand(0, 0, 500);
+  for (let i = 0; i < 10; i++) {
+    turnHand(-14, 14, 200);
+    turnHand(14, -14, 200);
+  }
+  expect(gestures).toEqual([]);
+});
+
+test("a hand with bent fingers does not swipe", () => {
+  turnHand(20, 20, 500, 0.18, false);
+  turnHand(20, -40, 200, 0.18, false);
+  expect(gestures).toEqual([]);
 });
 
 test("bringing the hand back does not undo a swipe", () => {

@@ -26,21 +26,31 @@ export interface HandReading {
   y: number;
   /** Left out when the hand makes no Pose that AirBI knows. */
   pose?: Pose;
+  /** Left out when the index and middle fingers are not straight. */
+  fingers?: Fingers;
 }
 
-/** First guesses. They need calibrating with Ivan's real hand. Distances are in picture heights. */
+/** The point between the tips of the index and middle fingers, measured like the hand. */
+export interface Fingers {
+  x: number;
+  y: number;
+  /** The size of the palm in picture heights. It is smaller when the hand is further from the camera. */
+  palmSize: number;
+}
+
+/** First guesses. They need calibrating with Ivan's real hand. */
 const swipe = {
-  /** How far the hand must travel sideways. Raise it if talking with the hands changes pages. */
-  distance: 0.3,
-  /** The time the hand has to cover that distance. Raise it if slower swipes should count. */
-  withinMs: 400,
+  /** How far the fingertips must travel sideways, in palm sizes. Raise it if talking with the hands changes pages. */
+  distance: 1.1,
+  /** The time the fingertips have to cover that distance. Raise it if slower swipes should count. */
+  withinMs: 300,
   /** The most vertical travel allowed, as a share of the sideways travel. */
   verticalShare: 0.5,
   /** Hand movement is ignored for this long after the hand comes into view. */
   settleMs: 250,
   /** The camera may lose a fast hand for this long without ending the Swipe. */
   lostMs: 250,
-  /** Heights per second. A faster move means that the tracking jumped to something else. */
+  /** Picture heights per second, for the middle of the hand. A faster move means that the tracking jumped to something else. */
   topSpeed: 6,
 };
 
@@ -66,7 +76,7 @@ export function createControls(
   onGesture: (gesture: string, command: Promise<void>) => void,
 ) {
   let last: HandReading | undefined;
-  let trail: HandReading[] = [];
+  let trail: (Fingers & { time: number })[] = [];
   let ignoreUntil = 0;
   let pauseUntil = 0;
   /** The Pose being held. `start` is where and when the current half second began. */
@@ -111,7 +121,7 @@ export function createControls(
   return {
     /** Call this only for frames that show a hand. A gap in the times means that the hand was out of view. */
     readHand(hand: HandReading) {
-      const { time, x, y } = hand;
+      const { time, x, fingers } = hand;
       const sinceLast = last ? time - last.time : Infinity;
       const jumped = last && Math.abs(x - last.x) > (swipe.topSpeed * sinceLast) / 1000;
       last = hand;
@@ -128,18 +138,22 @@ export function createControls(
       }
       // A hand that still holds a used Pose is on its way out, so its movement is not a Swipe.
       if (held?.used) trail = [];
-      if (time < ignoreUntil || held?.used) return;
+      if (time < ignoreUntil || held?.used || !fingers) return;
 
       trail = trail.filter((past) => time - past.time <= swipe.withinMs);
       const start = trail.find((past) => {
-        const sideways = Math.abs(x - past.x);
-        return sideways >= swipe.distance && Math.abs(y - past.y) <= sideways * swipe.verticalShare;
+        const sideways = Math.abs(fingers.x - past.x);
+        // A palm looks smaller when it tilts away from the camera, so the larger size is closer to the truth.
+        const palmSize = Math.max(fingers.palmSize, past.palmSize);
+        return (
+          sideways >= swipe.distance * palmSize && Math.abs(fingers.y - past.y) <= sideways * swipe.verticalShare
+        );
       });
-      trail.push(hand);
+      trail.push({ time, ...fingers });
       if (!start) return;
 
       pause(time);
-      if (x < start.x) onGesture("Swipe left", movePage(report, 1));
+      if (fingers.x < start.x) onGesture("Swipe left", movePage(report, 1));
       else onGesture("Swipe right", movePage(report, -1));
     },
   };
