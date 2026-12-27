@@ -1,4 +1,6 @@
 import "./style.css";
+import { cameraProblem, startCamera } from "./camera";
+import { createControls } from "./controls";
 import { loadPowerBiReport } from "./power-bi-report";
 import { movePage, type Report } from "./report";
 import { readSettings } from "./settings";
@@ -11,7 +13,11 @@ const signInButton = byId("sign-in") as HTMLButtonElement;
 const previousButton = byId("previous") as HTMLButtonElement;
 const nextButton = byId("next") as HTMLButtonElement;
 
+const cameraButton = byId("camera") as HTMLButtonElement;
+const cameraPicture = byId("camera-picture");
+
 let report: Report | undefined;
+let controls: ReturnType<typeof createControls> | undefined;
 
 const showStatus = (text: string) => (byId("status").textContent = text);
 const showProblem = (text: string) => (byId("problem").textContent = text);
@@ -24,22 +30,68 @@ function showPageNumber() {
 
 function useReport(loaded: Report | undefined) {
   report = loaded;
+  controls = loaded && createControls(loaded, showGesture);
   previousButton.disabled = nextButton.disabled = !loaded;
   showPageNumber();
 }
 
-async function move(step: 1 | -1) {
-  if (!report) return;
+async function showResult(command: Promise<void>) {
   try {
-    await movePage(report, step);
+    await command;
     showProblem("");
   } catch (error) {
     console.error(error);
     showProblem("The page did not change. Try again.");
   }
 }
-previousButton.addEventListener("click", () => move(-1));
-nextButton.addEventListener("click", () => move(1));
+previousButton.addEventListener("click", () => report && showResult(movePage(report, -1)));
+nextButton.addEventListener("click", () => report && showResult(movePage(report, 1)));
+
+let gestureTimer: ReturnType<typeof setTimeout>;
+function showGesture(gesture: string, command: Promise<void>) {
+  byId("gesture").textContent = gesture;
+  clearTimeout(gestureTimer);
+  gestureTimer = setTimeout(() => (byId("gesture").textContent = ""), 2000);
+  showResult(command);
+}
+
+let stopCamera: (() => void) | undefined;
+const showCameraProblem = (text: string) => (byId("camera-problem").textContent = text);
+
+function showCameraOff() {
+  stopCamera = undefined;
+  cameraPicture.hidden = true;
+  cameraButton.textContent = "Start camera";
+}
+
+cameraButton.addEventListener("click", async () => {
+  showCameraProblem("");
+  if (stopCamera) {
+    stopCamera();
+    showCameraOff();
+    return;
+  }
+  cameraButton.disabled = true;
+  cameraButton.textContent = "Starting the camera";
+  try {
+    stopCamera = await startCamera(
+      cameraPicture.querySelector("video")!,
+      cameraPicture.querySelector("canvas")!,
+      (hand) => controls?.readHand(hand),
+      (message) => {
+        showCameraOff();
+        showCameraProblem(message);
+      },
+    );
+    cameraPicture.hidden = false;
+    cameraButton.textContent = "Turn camera off";
+  } catch (error) {
+    console.error(error);
+    showCameraOff();
+    showCameraProblem(cameraProblem(error));
+  }
+  cameraButton.disabled = false;
+});
 
 async function startPowerBi() {
   const settings = readSettings(import.meta.env);
