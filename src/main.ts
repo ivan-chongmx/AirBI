@@ -53,11 +53,14 @@ function useReport(loaded: Report | undefined) {
 }
 
 async function showResult(command: Promise<void>) {
+  const commanded = report;
   try {
     await command;
     showProblem("");
   } catch (error) {
     console.error(error);
+    // A command to a report that was loaded again has failed with the old report.
+    if (report !== commanded) return;
     // Power BI rejects a page change with a plain object. Errors from our own code have a message to show.
     showProblem(error instanceof Error ? error.message : "The page did not change. Try again.");
   }

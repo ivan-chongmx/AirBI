@@ -199,3 +199,22 @@ test("a refused filter does not stop a reset that is waiting", async () => {
   await reset;
   expect(onTeamChange.mock.calls).toEqual([[undefined]]);
 });
+
+test("a filter that Power BI never answers holds up a reset for 5 seconds at most", async () => {
+  const { filters } = embedPages();
+  const report = await load();
+  vi.useFakeTimers();
+  try {
+    report.showTeam("Brazil");
+    const reset = report.showTeam(undefined);
+    await vi.advanceTimersByTimeAsync(4900);
+    expect(filters).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(filters.map(({ sent }) => sent)).toEqual([teamFilter("In", ["Brazil"]), teamFilter("All", [])]);
+    filters[1].accept();
+    await reset;
+    expect(onTeamChange.mock.calls).toEqual([[undefined]]);
+  } finally {
+    vi.useRealTimers();
+  }
+});

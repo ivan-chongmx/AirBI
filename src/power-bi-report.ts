@@ -13,6 +13,8 @@ interface Options {
 }
 
 const loadTimeout = 60_000;
+/** How long a team filter without an answer holds up the next one. */
+const filterTimeout = 5_000;
 const powerbi = new service.Service(factories.hpmFactory, factories.wpmpFactory, factories.routerFactory);
 
 export async function loadPowerBiReport(
@@ -111,8 +113,11 @@ export async function loadPowerBiReport(
         acceptedTeam = team;
         onTeamChange(team);
       });
-      // A refused filter must not stop the next one.
-      const settled = command.catch(() => {});
+      // A filter that is refused or never answered must not stop the next one.
+      const settled = Promise.race([
+        command.catch(() => {}),
+        lastTeamCommand.then(() => new Promise((resolve) => setTimeout(resolve, filterTimeout))),
+      ]);
       lastTeamCommand = settled;
       return command;
     },
