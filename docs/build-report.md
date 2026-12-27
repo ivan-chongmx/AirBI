@@ -173,105 +173,162 @@ The maps need this second list of teams. When the web page chooses Argentina, it
 
 ## 5. Write the measures
 
-A measure is a formula that Power BI works out again for every number, bar, country and filter. The formula language is called DAX.
+A measure is a formula that Power BI works out again for every number, bar, country and filter. The formula language is called DAX. There are 21 measures, and you can add them all with one paste.
 
-For each measure, right-click the table named in the heading, select **New measure**, replace the text in the formula bar and press Enter. There are 21, and you paste each one.
+### Paste them all at once
+
+1. Select **DAX query view** on the left. A query is a question you ask the data, and this view can also save measures.
+2. Delete any text in the editor. Copy the whole block below and paste it in.
+3. Select **Run**. The results appear under the editor. Nothing is saved yet.
+4. Compare the results with the table under the block. If you see an error, copy it to Claude and don't go on.
+5. Select **Update model with changes** above the editor. This saves the 21 measures.
+6. Select **Report view** on the left.
+
+```dax
+DEFINE
+    // TeamMatches table
+    MEASURE TeamMatches[Matches] = DISTINCTCOUNT(TeamMatches[MatchId])
+    MEASURE TeamMatches[Goals Scored] = SUM(TeamMatches[GoalsFor])
+    MEASURE TeamMatches[Goals per Match] = DIVIDE([Goals Scored], [Matches])
+    MEASURE TeamMatches[Wins] = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Win") + 0)
+    MEASURE TeamMatches[Draws] = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Draw") + 0)
+    MEASURE TeamMatches[Losses] = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Loss") + 0)
+    MEASURE TeamMatches[Win Margin] = MAXX(FILTER(TeamMatches, TeamMatches[Result] = "Win"), TeamMatches[GoalsFor] - TeamMatches[GoalsAgainst])
+    MEASURE TeamMatches[Win Order] = MAXX(FILTER(TeamMatches, TeamMatches[Result] = "Win"), TeamMatches[GoalsFor] - TeamMatches[GoalsAgainst] + INT(TeamMatches[Date]) / 1000000)
+
+    // Goals table
+    MEASURE Goals[All Goals] = COUNTROWS(Goals) + 0
+    MEASURE Goals[Penalties] = CALCULATE([All Goals], Goals[Penalty] = TRUE())
+    MEASURE Goals[Own Goals] = CALCULATE([All Goals], Goals[OwnGoal] = TRUE())
+    MEASURE Goals[Player Goals] = CALCULATE(COUNTROWS(Goals), Goals[OwnGoal] = FALSE())
+    MEASURE Goals[Goals in One Match] = MAXX(VALUES(Goals[MatchId]), [Player Goals])
+    MEASURE Goals[Scorer Order] = IF([Player Goals] > 0, [Player Goals] + MAX(Goals[Tournament]) / 10000 + MAX(Goals[Minute]) / 10000000)
+    MEASURE Goals[Match Order] = IF([Goals in One Match] > 0, [Goals in One Match] + MAX(Goals[Tournament]) / 10000 + MAX(Goals[Minute]) / 10000000)
+
+    // Teams table
+    MEASURE Teams[Chosen Team] = SELECTEDVALUE(Teams[Team], "All teams")
+
+    // Places table
+    MEASURE Places[Place Goals] = CALCULATE([Goals Scored], TREATAS(VALUES(Places[Place]), Teams[Team]))
+    MEASURE Places[Place Balance] =
+    IF(
+        HASONEVALUE(Teams[Team]),
+        CALCULATE([Wins] - [Losses], TREATAS(VALUES(Places[Place]), TeamMatches[Opponent])),
+        CALCULATE([Wins] - [Losses], TREATAS(VALUES(Places[Place]), Teams[Team]))
+    )
+    MEASURE Places[Goals Colour] =
+    VAR PlaceGoals = [Place Goals]
+    RETURN
+    SWITCH(
+        TRUE(),
+        SELECTEDVALUE(Places[Place]) = [Chosen Team], "#1F3FA0",
+        PlaceGoals >= 100, "#4A0E07",
+        PlaceGoals >= 50, "#8E2516",
+        PlaceGoals >= 20, "#B73D28",
+        PlaceGoals >= 1, "#D96F54",
+        "#F7F8F4"
+    )
+    MEASURE Places[Record Colour] =
+    VAR Balance = [Place Balance]
+    RETURN
+    SWITCH(
+        TRUE(),
+        SELECTEDVALUE(Places[Place]) = [Chosen Team], "#1A1F2B",
+        ISBLANK(Balance), "#F7F8F4",
+        Balance > 0, "#1F3FA0",
+        Balance < 0, "#D3402A",
+        "#7C858B"
+    )
+    MEASURE Places[Record Title] = IF(HASONEVALUE(Teams[Team]), [Chosen Team] & " against each opponent", "Each team's own record")
+
+EVALUATE
+ADDCOLUMNS(
+    FILTER(VALUES(Teams[Team]), Teams[Team] IN {"Argentina", "Haiti", "Yugoslavia"}),
+    "Matches", [Matches],
+    "Goals", [Goals Scored],
+    "Wins", [Wins],
+    "Draws", [Draws],
+    "Losses", [Losses],
+    "Blue", COUNTROWS(FILTER(Places, [Record Colour] = "#1F3FA0")) + 0,
+    "Red", COUNTROWS(FILTER(Places, [Record Colour] = "#D3402A")) + 0
+)
+ORDER BY Teams[Team]
+```
+
+`DEFINE` holds the measures. `EVALUATE` is only a test. It works out some of them for three teams, and it isn't saved in the model. `Blue` and `Red` count the opponents that the team beat more often, or lost to more often.
+
+| Team | Matches | Goals | Wins | Draws | Losses | Blue | Red |
+|---|---|---|---|---|---|---|---|
+| Argentina | 96 | 171 | 54 | 17 | 25 | 30 | 10 |
+| Haiti | 6 | 4 | 0 | 0 | 6 | 0 | 6 |
+| Yugoslavia | 33 | 55 | 14 | 7 | 12 | 8 | 6 |
+
+If the button is missing, add the measures one at a time. Right-click the table named after `MEASURE`, select **New measure**, and paste the part that starts after the table name, without the square brackets around the measure's name. For example, `Matches = DISTINCTCOUNT(TeamMatches[MatchId])`.
+
+### Set the number formats
+
+1. In the **Data** pane, select the name `Matches`. On the **Measure tools** ribbon, select the comma button, so that 1068 becomes 1,068 **(not confirmed)**. Do the same for `Goals Scored` and `All Goals`.
+2. Select `Goals per Match` and set it to 2 decimal places.
+
+The rest of this section explains each formula. You don't need to type anything.
 
 ### In the TeamMatches table
 
-```dax
-Matches = DISTINCTCOUNT(TeamMatches[MatchId])
-```
+**`Matches`**
 
 This counts matches. Every match has two rows, one for each team. `DISTINCTCOUNT` counts each different `MatchId` once, so a match isn't counted twice.
 
-```dax
-Goals Scored = SUM(TeamMatches[GoalsFor])
-```
+**`Goals Scored`**
 
 This adds the goals each team scored. With no team chosen, the two rows of a match give all its goals. With a team chosen, only that team's goals are added.
 
-```dax
-Goals per Match = DIVIDE([Goals Scored], [Matches])
-```
+**`Goals per Match`**
 
-`DIVIDE` returns a blank instead of an error when there are no matches. With this measure selected, use the **Measure tools** ribbon to set it to 2 decimal places.
+`DIVIDE` returns a blank instead of an error when there are no matches.
 
-```dax
-Wins = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Win") + 0)
-```
-
-```dax
-Draws = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Draw") + 0)
-```
-
-```dax
-Losses = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Loss") + 0)
-```
+**`Wins`, `Draws`, `Losses`**
 
 `CALCULATE` works out a measure again with an extra filter. Here it counts only the matches with that result. `+ 0` turns a blank into the number 0. `IF` keeps the result blank when there were no matches at all, so a year that a team missed doesn't appear.
 
 A match decided by a penalty shootout counts as a draw. With no team chosen, every win is also a loss for the other side, so `Wins` and `Losses` are the same number.
 
-```dax
-Win Margin = MAXX(FILTER(TeamMatches, TeamMatches[Result] = "Win"), TeamMatches[GoalsFor] - TeamMatches[GoalsAgainst])
-```
+**`Win Margin`**
 
 `FILTER` keeps the rows that are wins. `MAXX` works out the goal difference on each of those rows and returns the largest.
 
-```dax
-Win Order = MAXX(FILTER(TeamMatches, TeamMatches[Result] = "Win"), TeamMatches[GoalsFor] - TeamMatches[GoalsAgainst] + TeamMatches[Tournament] / 10000 + TeamMatches[GoalsFor] / 1000000)
-```
+**`Win Order`**
 
-This is only for choosing the top five. It is the margin plus a tiny extra for a later year and for more goals. Without the extra, a "top 5" filter shows every win that ties for fifth place. You won't see this number on the page.
+This is only for choosing the top five. It is the margin plus a tiny extra for a later date. `INT` turns the date into a day number. Without the extra, a "top 5" filter shows every win that ties for fifth place. You won't see this number on the page.
 
 ### In the Goals table
 
-```dax
-All Goals = COUNTROWS(Goals) + 0
-```
+**`All Goals`**
 
 This counts rows, and each row is one goal. Own goals are included, for the team that gained them.
 
-```dax
-Penalties = CALCULATE([All Goals], Goals[Penalty] = TRUE())
-```
+**`Penalties`**
 
 These are penalties scored during play. Shootout kicks are not in the data.
 
-```dax
-Own Goals = CALCULATE([All Goals], Goals[OwnGoal] = TRUE())
-```
+**`Own Goals`**
 
 With a team chosen, this counts own goals by its opponents, because those goals went to the chosen team.
 
-```dax
-Player Goals = CALCULATE(COUNTROWS(Goals), Goals[OwnGoal] = FALSE())
-```
+**`Player Goals`**
 
 This leaves out own goals, so that a player gets no credit for scoring against their own team.
 
-```dax
-Goals in One Match = MAXX(VALUES(Goals[MatchId]), [Player Goals])
-```
+**`Goals in One Match`**
 
 `VALUES` lists the matches. `MAXX` works out the goals in each match and returns the largest. It matters because Germany played Hungary twice in 1954, and the two matches must not be added together.
 
-```dax
-Scorer Order = IF([Player Goals] > 0, [Player Goals] + MAX(Goals[Tournament]) / 10000 + MAX(Goals[Minute]) / 10000000)
-```
-
-```dax
-Match Order = IF([Goals in One Match] > 0, [Goals in One Match] + MAX(Goals[Tournament]) / 10000 + MAX(Goals[Minute]) / 10000000)
-```
+**`Scorer Order`, `Match Order`**
 
 These two break ties, in the same way as `Win Order`. A later tournament comes first, then a later minute.
 
 ### In the Teams table
 
-```dax
-Chosen Team = SELECTEDVALUE(Teams[Team], "All teams")
-```
+**`Chosen Team`**
 
 `SELECTEDVALUE` returns the team's name when exactly one team is chosen. Otherwise it returns the text `All teams`.
 
@@ -279,59 +336,23 @@ Chosen Team = SELECTEDVALUE(Teams[Team], "All teams")
 
 These five drive the maps. The map asks for a colour once for each place.
 
-```dax
-Place Goals = CALCULATE([Goals Scored], TREATAS(VALUES(Places[Place]), Teams[Team]))
-```
+**`Place Goals`**
 
 `TREATAS` takes the place that the map is asking about and uses it as the team filter. `CALCULATE` then replaces the web page's team filter with it. So this gives every country its own goals, even while Argentina is chosen.
 
-```dax
-Place Balance =
-IF(
-    HASONEVALUE(Teams[Team]),
-    CALCULATE([Wins] - [Losses], TREATAS(VALUES(Places[Place]), TeamMatches[Opponent])),
-    CALCULATE([Wins] - [Losses], TREATAS(VALUES(Places[Place]), Teams[Team]))
-)
-```
+**`Place Balance`**
 
 `HASONEVALUE` asks whether one team is chosen. If so, the place is used as the opponent. The team filter stays, so the answer is the chosen team's wins minus losses against that place. If no team is chosen, the place is used as the team, and the answer is that team's own wins minus losses. The result is blank when there were no matches.
 
-```dax
-Goals Colour =
-VAR PlaceGoals = [Place Goals]
-RETURN
-SWITCH(
-    TRUE(),
-    SELECTEDVALUE(Places[Place]) = [Chosen Team], "#1F3FA0",
-    PlaceGoals >= 100, "#4A0E07",
-    PlaceGoals >= 50, "#8E2516",
-    PlaceGoals >= 20, "#B73D28",
-    PlaceGoals >= 1, "#D96F54",
-    "#F7F8F4"
-)
-```
+**`Goals Colour`**
 
 `VAR` stores a number to use again. `SWITCH(TRUE(), ...)` goes down the list and returns the colour of the first line that is true. The codes that start with `#` are colours. The last one is the pale colour of a country with no goals.
 
-```dax
-Record Colour =
-VAR Balance = [Place Balance]
-RETURN
-SWITCH(
-    TRUE(),
-    SELECTEDVALUE(Places[Place]) = [Chosen Team], "#1A1F2B",
-    ISBLANK(Balance), "#F7F8F4",
-    Balance > 0, "#1F3FA0",
-    Balance < 0, "#D3402A",
-    "#7C858B"
-)
-```
+**`Record Colour`**
 
 The chosen team is black, more wins is blue, more losses is red, and level is grey. `ISBLANK` comes first because DAX treats a blank as 0, which would otherwise count as level.
 
-```dax
-Record Title = IF(HASONEVALUE(Teams[Team]), [Chosen Team] & " against each opponent", "Each team's own record")
-```
+**`Record Title`**
 
 This gives the second map a title that fits what it shows.
 
@@ -379,7 +400,7 @@ Long names such as `Bosnia and Herzegovina` use two lines.
 2. Rename `Goals Scored` to `Goals`, and `Goals per Match` to `Per match`.
 3. Set Horizontal 24, Vertical 188, Width 304, Height 80.
 
-The numbers should sit side by side. If a number ends in dots, open **Format visual** > **Visual** > **Callout values** and lower the text size to 20. If you see 3K instead of 3,028, set **Display units** to **None**.
+The numbers should sit side by side. If a number ends in dots, open **Format visual** > **Visual** > **Callout values** and lower the text size to 20. If you see 3K instead of 3,028, set **Display units** to **None**. If you see 3028 without a comma, go back to the number formats in section 5.
 
 ### Goals per match chart
 
@@ -496,7 +517,7 @@ The chart shows 11 players because three share ninth place with 11 goals. For on
 ### Most goals in one match
 
 1. Select the `Biggest wins` table. Remove both columns. Add `Player Match` and `Goals in One Match`. Rename them `Player` and `Goals`.
-2. In the **Filters** pane, open `Player Match`. Set **Top N**, **Top** `5`, with `Match Order` in **By value**. Select **Apply filter**.
+2. In the **Filters** pane, open `Player Match`. If `Win Line` is still listed there, remove that filter first. Set **Top N**, **Top** `5`, with `Match Order` in **By value**. Select **Apply filter**.
 3. Sort by `Goals`, largest first. Hold Shift and sort by `Player`, latest year first **(not confirmed)**.
 4. Set the title to `Most goals in one match`.
 
@@ -597,4 +618,5 @@ The address of the open report contains `/groups/`, then the workspace ID, then 
 - [Table visual](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-tables)
 - [Calculated tables](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-calculated-tables)
 - [Canvas background](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-visual-elements-for-reports)
+- [DAX query view](https://learn.microsoft.com/en-us/power-bi/transform-model/dax-query-view)
 - [CALCULATE](https://learn.microsoft.com/en-us/dax/calculate-function-dax) and [TREATAS](https://learn.microsoft.com/en-us/dax/treatas-function-dax)
