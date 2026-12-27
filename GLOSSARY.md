@@ -1,6 +1,6 @@
 # AirBI
 
-AirBI lets a person control a Power BI report with hand movements in front of a webcam.
+AirBI lets a person control a Power BI report with hand movements, their voice, or both.
 
 ## Language
 
@@ -20,6 +20,10 @@ _Avoid_: Sign, static gesture
 A Gesture made by moving the hand sideways across the camera's view.
 _Avoid_: Wave, flick
 
+**Phrase**:
+A fixed sentence that AirBI acts on when it is the whole of what the person said, such as "next page".
+_Avoid_: Voice command, keyword
+
 **Command**:
-A change AirBI makes to the Report, such as moving to the next page. Each Gesture triggers exactly one Command.
+A change AirBI makes to the Report, such as moving to the next page. A Gesture or a Phrase triggers it, and neither needs the other.
 _Avoid_: Action, event
