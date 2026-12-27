@@ -20,6 +20,7 @@ The report is built by hand in Power BI Desktop. Follow `docs/build-report.md`, 
 - The Power BI workspace is named `AirBI`.
 - The report's pages are Overview, Team record and Goals, in that order. The team filter uses table `Teams`, column `Team`.
 - The main chart has the same rectangle on every page, so that one zoom fits all three. `docs/build-report.md` has the numbers.
+- The report look comes from `docs/airbi-theme.json`, a Power BI theme. The pictures in `docs/images` are mock-ups, not screenshots.
 - Data is `martj42/international_results` (CC0), cut down to World Cup matches. The source commit is pinned.
 - Penalty shootouts count as draws. Own goals count for the team that gained them and for no scorer. `data/README.md` has every data rule.
 - The public demo on GitHub Pages is planned after the video.

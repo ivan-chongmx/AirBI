@@ -2,7 +2,19 @@
 
 **Nobody has clicked through this guide yet.** It was written from Microsoft's documentation in December 2026, when the November 2026 version of Power BI Desktop was current. A menu or button may have a slightly different name on your screen. The expected numbers were calculated from the CSV files. They were not read from Power BI.
 
-This guide is for [issue #7](https://github.com/ivan-chongmx/AirBI/issues/7). Allow 4 to 6 hours. Stop at each **Check** and compare the numbers before you go on.
+This guide is for [issue #7](https://github.com/ivan-chongmx/AirBI/issues/7). Allow 2 to 3 hours. Stop at each **Check** and compare the numbers before you go on.
+
+## What you are building
+
+These pictures are mock-ups drawn from the real numbers. They are not Power BI screenshots, so small details such as spacing will differ. The first and third show all teams. The second shows Argentina.
+
+![Mock-up of the Overview page](images/mockup-overview.png)
+
+![Mock-up of the Team record page](images/mockup-team-record.png)
+
+![Mock-up of the Goals page](images/mockup-goals.png)
+
+The colours, fonts, borders and chart settings come from [airbi-theme.json](airbi-theme.json). You import it once in section 6, so you don't format each chart by hand.
 
 ## Names the web page depends on
 
@@ -44,10 +56,10 @@ Select a table in the **Queries** list. Select the small icon to the left of a c
 | Table | Text | Whole number | Date | True/False |
 |---|---|---|---|---|
 | `Teams` | Team | StepOrder | | IsWinner |
-| `TeamMatches` | MatchId, Tournament, Team, Opponent, Result, Shootout | GoalsFor, GoalsAgainst | Date | |
-| `Goals` | MatchId, Tournament, Team, Opponent, Scorer, MinuteBand | Minute, MinuteBandOrder | | OwnGoal, Penalty |
+| `TeamMatches` | MatchId, Team, Opponent, Result, Shootout | Tournament, GoalsFor, GoalsAgainst | Date | |
+| `Goals` | MatchId, Team, Opponent, Scorer, MinuteBand | Tournament, Minute, MinuteBandOrder | | OwnGoal, Penalty |
 
-`Tournament` is a year such as `2022`. Power BI will guess that it is a number. Set it to **Text** so that Power BI treats it as a label and never adds years together.
+`Tournament` is a year such as `2022`. Keep it as a whole number, so that the small line chart can fit every year without a scroll bar.
 
 `StepOrder` is blank for teams that haven't won the World Cup. Power BI shows those blanks as `null`.
 
@@ -88,13 +100,14 @@ Power BI may show the same link the other way round, as **Many to one (\*:1)** f
 
 **Check.** Select **Model view** on the left. You should see two lines. Both start at `Teams`, with `1` at the `Teams` end and `*` at the other end. No line joins `TeamMatches` to `Goals`.
 
-## 4. Put the minute bands in order
+## 4. Set two column options
 
 `MinuteBand` holds labels such as `16 to 30`. Labels sort by alphabet, which would put `106 to 120` straight after `1 to 15`.
 
 1. Select **Report view** on the left.
 2. In the **Data** pane on the right, open `Goals` and select the name `MinuteBand`. Don't tick its box.
 3. On the **Column tools** ribbon, select **Sort by column** > **MinuteBandOrder**.
+4. Open `TeamMatches` and select the name `Tournament`. On the **Column tools** ribbon, set **Summarization** to **Don't summarize**. This stops Power BI from adding years together.
 
 ## 5. Write the measures
 
@@ -144,11 +157,7 @@ Losses = CALCULATE([Matches], TeamMatches[Result] = "Loss")
 
 These three make most sense with a team chosen. With no team, every match that someone won has one winning row and one losing row. `Wins` and `Losses` are then the same number, and adding all three counts those matches twice.
 
-```dax
-Shootouts Won = CALCULATE([Matches], TeamMatches[Shootout] = "Won")
-```
-
-A match decided by a penalty shootout counts as a draw in this data. This measure shows how many of those draws the team then won on penalties.
+A match decided by a penalty shootout counts as a draw in this data.
 
 ### In the Goals table
 
@@ -172,50 +181,67 @@ Chosen Team = SELECTEDVALUE(Teams[Team], "All teams")
 
 `SELECTEDVALUE` returns the team's name when exactly one team is chosen. Otherwise it returns the text `All teams`.
 
-## 6. Build the Overview page
+## 6. Import the theme and build the Overview page
+
+### Theme
+
+1. On the **Design** ribbon, select **Import theme**. In some versions it is on the **View** ribbon, at the bottom of the **Themes** list.
+2. Open `C:\Projects\AirBI\docs\airbi-theme.json`. Power BI should say that the import worked, and the page should turn dark.
+
+If Power BI shows an error, copy the message to Claude and don't go on. The rest of the guide relies on this theme.
+
+### Page
 
 To place anything exactly, select it. In the **Visualizations** pane, select **Format visual** > **General** > **Properties**. Type the numbers under **Size** and **Position**. If **Lock aspect ratio** is on, turn it off first.
 
 1. Right-click the page tab at the bottom and select **Rename page**. Type `Overview`.
 2. Click an empty part of the page. In the **Visualizations** pane, select **Format page** > **Canvas settings**. Check that the type is **16:9** and the size is 1280 by 720.
 
-### Team name
+### Heading and team name
 
-1. Click an empty part of the page. Select the **Card** visual in the **Visualizations** pane.
-2. Drag `Chosen Team` into **Values**.
-3. Set Horizontal 24, Vertical 24, Width 1232, Height 96.
+1. On the **Insert** ribbon, select **Text box**. Type `World Cup 1930 to 2026 | Overview`. Select the text and set its size to 14.
+2. Set Horizontal 24, Vertical 20, Width 1232, Height 36.
+3. Click an empty part of the page. Select the **Card** visual in the **Visualizations** pane. Drag `Chosen Team` into **Values**.
+4. Select **Format visual** > **Visual**. In the **Style** list at the top, choose **Team name**. The name turns amber and its label goes away.
+5. Set Horizontal 24, Vertical 60, Width 1232, Height 72.
 
 ### Main chart
 
-1. Click an empty part of the page. Select **Line and clustered column chart**.
+1. Click an empty part of the page. Select **Clustered column chart**.
 2. Drag `Tournament` from the `TeamMatches` table into **X-axis**.
-3. Drag `Matches` and `Goals Scored` into **Column y-axis**.
-4. Drag `Goals per Match` into **Line y-axis**. The line gets its own scale on the right, because its values are much smaller.
-5. Select **More options** (...) on the chart. Select **Sort axis** > **Tournament**, then **Sort axis** > **Sort ascending**.
-6. Set Horizontal 24, Vertical 144, Width 880, Height 495.
-7. Under **Format visual** > **General** > **Title**, type `Matches, goals and goals per match by tournament`.
+3. Drag `Goals Scored` into **Y-axis**, then `Matches` below it. The first one gets the amber colour.
+4. Select **More options** (...) on the chart. Select **Sort axis** > **Tournament**, then **Sort axis** > **Sort ascending**.
+5. Set Horizontal 24, Vertical 144, Width 880, Height 495.
+6. Under **Format visual** > **General** > **Title**, type `Goals and matches by tournament`.
 
-### Totals
+### Big numbers
 
 1. Click an empty part of the page. Select the **Card** visual.
-2. Drag `Matches`, `Goals Scored` and `Goals per Match` into **Values**.
-3. Set Horizontal 920, Vertical 144, Width 336, Height 495.
-4. Under **Format visual** > **Visual** > **Multi-card layout**, stack the three values from top to bottom.
-5. Under **Format visual** > **Visual** > **Callout values** > **Values**, set **Display units** to **None**. Otherwise 3,028 appears as 3K.
+2. Drag `Matches`, `Goals Scored` and `Goals per Match` into **Values**. The theme stacks them from top to bottom.
+3. Set Horizontal 920, Vertical 144, Width 336, Height 270.
+
+If the numbers sit side by side, open **Format visual** > **Visual** > **Multi-card layout** and set **Columns** to 1. If you see 3K instead of 3,028, open **Callout values** > **Values** and set **Display units** to **None**.
+
+### Goals per match chart
+
+This number is much smaller than the other two, so it gets its own chart and scale.
+
+1. Click an empty part of the page. Select **Line chart**.
+2. Drag `Tournament` from `TeamMatches` into **X-axis** and `Goals per Match` into **Y-axis**.
+3. Set the title to `Goals per match`.
+4. Set Horizontal 920, Vertical 430, Width 336, Height 209.
 
 ### Source line
 
-1. On the **Insert** ribbon, select **Text box**.
-2. Type `Source: martj42/international_results, CC0. Shootouts count as draws.`
-3. Set Horizontal 24, Vertical 656, Width 1232, Height 40.
+1. On the **Insert** ribbon, select **Text box**. Type `Source: martj42/international_results, CC0. Shootouts count as draws.` Set the text size to 11.
+2. Set Horizontal 24, Vertical 656, Width 1232, Height 40.
 
-**Check.**
+**Check.** Point at a bar or at the line to see its number.
 
 | | Matches | Goals Scored | Goals per Match |
 |---|---|---|---|
 | All tournaments | 1,068 | 3,028 | 2.84 |
 | 1930 | 18 | 70 | 3.89 |
-| 1954 | 26 | 140 | 5.38 |
 | 2026 | 104 | 308 | 2.96 |
 
 The chart should have 23 tournaments. If Matches shows 2,136, the formula is counting rows instead of different matches.
@@ -224,19 +250,21 @@ The chart should have 23 tournaments. If Matches shows 2,136, the formula is cou
 
 Copying the page keeps every position the same.
 
-1. Right-click the `Overview` tab and select **Duplicate page**. Rename the copy `Team record`.
-2. Select the main chart. In the **Visualizations** pane, select **Stacked column chart**.
-3. Keep `Tournament` in **X-axis**. Remove everything from **Y-axis**, then add `Wins`, `Draws` and `Losses` in that order.
-4. Change the title to `Wins, draws and losses by tournament`.
-5. Check that the chart still sorts by `Tournament`, ascending, and is still at 24, 144, 880 by 495.
-6. Select the totals card. Remove its three values and add `Wins`, `Draws`, `Losses` and `Shootouts Won`.
+1. Right-click the `Overview` tab and select **Duplicate page**. Rename the copy `Team record`. Change the heading text to `World Cup 1930 to 2026 | Team record`.
+2. Delete the small line chart.
+3. Select the main chart. In the **Visualizations** pane, select **Stacked column chart**.
+4. Keep `Tournament` in **X-axis**. Remove everything from **Y-axis**, then add `Wins`, `Draws` and `Losses` in that order.
+5. Change the title to `Wins, draws and losses by tournament`.
+6. Check that the chart still sorts by `Tournament`, ascending, and is still at 24, 144, 880 by 495.
+7. Select the big numbers card. Remove its three values and add `Wins`, `Draws` and `Losses`. Set its Height to 495.
+8. With the card selected, choose **Large numbers** in the **Style** list.
 
-**Check with no team chosen.** Wins 830, Draws 238, Losses 830, Shootouts Won 39. Wins plus Draws is 1,068, the number of matches.
+**Check with no team chosen.** Wins 830, Draws 238, Losses 830. Wins plus Draws is 1,068, the number of matches.
 
 ## 8. Build the Goals page
 
-1. Duplicate `Team record` and rename the copy `Goals`.
-2. Delete the main chart and the totals card. Keep the team name and the source line.
+1. Duplicate `Team record` and rename the copy `Goals`. Change the heading text to `World Cup 1930 to 2026 | Goals`.
+2. Delete the main chart and the big numbers card.
 
 ### Main chart, top scorers
 
@@ -245,49 +273,27 @@ Copying the page keeps every position the same.
 3. Keep the chart selected. In the **Filters** pane, open `Scorer` under **Filters on this visual**.
 4. Set **Filter type** to **Top N**. Set **Show items** to **Top** and `10`. Drag `Player Goals` into **By value**. Select **Apply filter**.
 5. Select **More options** (...) > **Sort axis** > **Player Goals**, then **Sort descending**.
-6. Under **Format visual** > **Visual**, turn on **Data labels**.
-7. Set the title to `Top scorers`.
-8. Set Horizontal 24, Vertical 144, Width 880, Height 495.
+6. Set the title to `Top scorers`.
+7. Set Horizontal 24, Vertical 144, Width 880, Height 495.
 
 Players who tie for tenth place all appear, so the chart can have more than 10 bars.
+
+### Big number
+
+1. Click an empty part of the page. Select the **Card** visual and drag `All Goals` into **Values**.
+2. Set Horizontal 920, Vertical 144, Width 336, Height 106.
 
 ### Smaller chart, minutes
 
 1. Click an empty part of the page. Select **Clustered bar chart**.
 2. Drag `MinuteBand` into **Y-axis** and `All Goals` into **X-axis**.
 3. Select **More options** (...) > **Sort axis** > **MinuteBand**, then **Sort ascending**. `1 to 15` should be at the top.
-4. Turn on **Data labels** and set the title to `Goals by minute`.
-5. Set Horizontal 920, Vertical 144, Width 336, Height 495.
+4. Set the title to `Goals by minute`.
+5. Set Horizontal 920, Vertical 266, Width 336, Height 373.
 
 The source records stoppage time goals as minute 45 or 90. That is part of the reason why `76 to 90` is so high. The last two bands are extra time, which most matches don't have.
 
-**Check with no team chosen.**
-
-| Scorer | Player Goals |
-|---|---|
-| Kylian Mbappé | 22 |
-| Lionel Messi | 21 |
-| Miroslav Klose | 16 |
-| Ronaldo | 15 |
-| Gerd Müller | 14 |
-| Harry Kane | 14 |
-| Just Fontaine | 13 |
-| Pelé | 12 |
-
-The chart has 11 bars because three players tie for ninth place with 11 goals.
-
-| Minutes | All Goals |
-|---|---|
-| 1 to 15 | 388 |
-| 16 to 30 | 422 |
-| 31 to 45 | 461 |
-| 46 to 60 | 493 |
-| 61 to 75 | 525 |
-| 76 to 90 | 660 |
-| 91 to 105 | 37 |
-| 106 to 120 | 42 |
-
-The bands add up to 3,028, the same as Goals Scored on the Overview page.
+**Check with no team chosen.** The scorers and minutes should match the mock-up of the Goals page. Kylian Mbappé leads with 22, then Lionel Messi with 21. There are 11 bars, because three players tie for ninth place with 11 goals. The big number is 3,028.
 
 ## 9. Test one team on all three pages
 
@@ -300,15 +306,14 @@ The bands add up to 3,028, the same as Goals Scored on the Overview page.
 | Page | Argentina |
 |---|---|
 | Overview | Matches 96, Goals Scored 171, Goals per Match 1.78 |
-| Overview, 2022 | Matches 7, Goals Scored 15, Goals per Match 2.14 |
-| Team record | Wins 54, Draws 17, Losses 25, Shootouts Won 6 |
-| Team record, 2022 | Wins 4, Draws 2, Losses 1 |
+| Team record | Wins 54, Draws 17, Losses 25 |
 | Goals, top scorers | Lionel Messi 21, Gabriel Batistuta 10, Guillermo Stábile 8, Diego Maradona 8 |
+| Goals, big number | All Goals 171 |
 | Goals, minutes | `76 to 90` is the highest, with 38 |
 
-Argentina won the 2022 final on penalties, so that match is one of the two draws.
-
 If a page doesn't change, check the relationships in section 3. Also check that the filter uses `Team` from `Teams`, and not from another table.
+
+Also try a team with no wins, such as Haiti. The Wins number should be 0, not blank. If it is blank, select the card, open **Format visual** > **Visual** > **Callout values** > **Values** and set **Show blank as** to `0`.
 
 Now remove `Team` from **Filters on all pages**. The web page adds its own team filter. A team saved in the report, or a team slicer on a page, could combine with it and leave the page empty.
 
@@ -342,7 +347,8 @@ The address of the open report contains `/groups/`, then the workspace ID, then 
 - [Create measures](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-tutorial-create-measures)
 - [Sort one column by another](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-sort-by-column)
 - [Card visual](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-card)
-- [Combo chart](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-combo-chart)
+- [Import a report theme](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-report-themes)
+- [Theme file format](https://learn.microsoft.com/en-us/power-bi/create-reports/report-themes-create-custom)
 - [Size and position settings](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-format-pane-overview)
 - [Report filters](https://learn.microsoft.com/en-us/power-bi/create-reports/power-bi-report-add-filter)
 - [Power BI projects](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview)
