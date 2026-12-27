@@ -1,0 +1,2 @@
+# Keep the generated files identical on every machine
+data/*.csv text eol=lf

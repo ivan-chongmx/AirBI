@@ -4,7 +4,10 @@ A web page that shows a Power BI report about the World Cup and lets a person co
 
 ## Run
 
-Nothing to run yet.
+The data needs Python 3.9 or later and no packages. Run these from the repo root:
+
+- `python data/prepare.py` downloads the source, checks it and rewrites the CSV files in `data/`.
+- `python -m unittest discover data` runs the data tests.
 
 ## Key decisions
 
@@ -13,7 +16,8 @@ Nothing to run yet.
 - Voice uses the browser's speech recognition, not Azure. It is free and needs no key.
 - Gestures and voice must each work without the other.
 - The Power BI workspace is named `AirBI`.
-- Data is `martj42/international_results` (CC0), cut down to World Cup matches.
+- Data is `martj42/international_results` (CC0), cut down to World Cup matches. The source commit is pinned.
+- Penalty shootouts count as draws. Own goals count for the team that gained them and for no scorer. `data/README.md` has every data rule.
 - The public demo on GitHub Pages is planned after the video.
 
 ## Working rules
