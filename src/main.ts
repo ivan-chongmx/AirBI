@@ -54,11 +54,14 @@ function useReport(loaded: Report | undefined) {
   byId("team").textContent = loaded ? "All teams" : "";
 }
 
+let lastCommand: Promise<void> | undefined;
 async function showResult(command: Promise<void>) {
   const commanded = report;
+  lastCommand = command;
   try {
     await command;
-    showProblem("");
+    // An earlier Command that finishes late must not clear a newer message.
+    if (command === lastCommand) showProblem("");
   } catch (error) {
     console.error(error);
     // A command to a report that was loaded again has failed with the old report.

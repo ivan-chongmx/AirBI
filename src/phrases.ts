@@ -14,6 +14,8 @@ const commands = new Map<string, (report: Report, view: View) => Promise<void>>(
 /** Lower case words without accents or punctuation. */
 const plain = (text: string) =>
   text
+    // In capitals it is the country. In small letters it is the word "us".
+    .replace(/\bU\.?S(?=\W*$)/, "USA")
     .normalize("NFD")
     .replace(/[\p{M}'’.]/gu, "")
     .replaceAll("&", " and ")
@@ -31,7 +33,7 @@ const teams = teamsCsv
   .slice(1)
   .map((row) => row.split(",")[0]);
 
-/** Other names that people say. "US" needs "the", because "show us" is ordinary talk. */
+/** Other names that people say. */
 const otherNames = {
   USA: "United States",
   "the US": "United States",
@@ -47,6 +49,8 @@ const otherNames = {
   Bosnia: "Bosnia and Herzegovina",
   "Bosnia Herzegovina": "Bosnia and Herzegovina",
   Congo: "DR Congo",
+  "Democratic Republic of Congo": "DR Congo",
+  "Democratic Republic of the Congo": "DR Congo",
   "Cabo Verde": "Cape Verde",
   UAE: "United Arab Emirates",
 };
@@ -57,7 +61,17 @@ const teamsByKey = new Map([
 ]);
 
 /** Words that follow "show" in ordinary talk. */
-const ordinaryTalk = /^(me|us|you|them|him|her|it|this|that|these|those|a|an|my|our|your|their|of|up|how|what|why|where|who|everyone|(the )?(next|previous|last|first))\b/;
+const ordinaryTalk = new RegExp(
+  `^(${[
+    "me|us|you|them|him|her|it|this|that|these|those|a|an|my|our|your|their",
+    "how|what|why|where|who|when|which|whose|whether|if",
+    "of|up|off|in|on|at|to|for|from|with|and|here|there|again|only|just|not",
+    "all|any|another|both|each|every|more|most|many|some|other|one|two|\\d+",
+    "anyone|anything|everybody|everyone|people|someone|something",
+    "goals|matches|results|teams|wins",
+    "(the )?(next|previous|last|first|world cup)",
+  ].join("|")})\\b`,
+);
 
 /**
  * Runs the Command when the whole sentence is a Phrase. `onPhrase` gets what was heard and the Command.
@@ -81,6 +95,7 @@ export function runPhrase(
 
   // No team name has more than three words, so a longer sentence is ordinary talk.
   const rest = words.slice("show ".length);
-  if (ordinaryTalk.test(rest) || rest.split(" ").length > 3) return;
+  // "The" and a small letter, as in "the results", is ordinary talk too. A name has a capital letter.
+  if (ordinaryTalk.test(rest) || /\bthe \p{Ll}/u.test(sentence) || rest.split(" ").length > 3) return;
   onPhrase(heard, Promise.reject(new Error(`No team in the report matches ${heard}. Nothing changed.`)));
 }

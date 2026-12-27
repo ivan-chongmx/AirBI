@@ -28,8 +28,8 @@ Checks: `npm run typecheck`, `npm test` and `npm run build`.
 - `report.team` is the team asked for last, and the next step starts from it. The screen shows the team from `onTeamChange`, which runs when Power BI has accepted the filter.
 - `src/phrases.ts` turns a finished sentence into a Command. The whole sentence must be a Phrase. `src/voice.ts` is the only file that knows the browser's speech recognition.
 - `report.showTeam` doesn't check the name, so `src/phrases.ts` does. The 86 names come from `data/Teams.csv`, and the few other names people say, such as Holland, are in `src/phrases.ts`.
-- "Show" and an unknown name of up to three words gives a message. "Show me" and an unknown name is ignored, and so is ordinary talk such as "show the next page". "Show me Argentina" works.
-- "Show us" is ordinary talk, so the United States needs "show USA" or "show the US".
+- "Show" and an unknown name of up to three words gives a message. "Show me" and an unknown name is ignored, and so is ordinary talk such as "show the results" or "show all teams". The words are listed in `ordinaryTalk` in `src/phrases.ts`. "Show me Argentina" works.
+- "Show us" is ordinary talk and "show US" in capitals is the United States. Speech recognition decides which one it writes, so "show USA" is safer to say.
 - The speech language is `en-AU`, because Ivan is in Australia. Chrome 159 could also download an on-device `en-AU` pack. The page doesn't use it, so audio may go to an online service.
 - Chrome ends a speech session after silence. The page starts the next one, at most once a second. Any error except `no-speech` turns voice off with a message.
 - A Phrase ignores the pause after a Gesture and doesn't start one. If a Gesture and a Phrase come together, both Commands run.
