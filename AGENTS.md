@@ -20,7 +20,7 @@ The data needs Python 3.9 or later and no packages. Run these from the repo root
 - `python data/prepare.py` downloads the source, checks it and rewrites the CSV files in `data/`.
 - `python -m unittest discover data` runs the data tests.
 
-The report is built by hand in Power BI Desktop. The map test in `docs/test-map.md` passed. Follow `docs/build-report.md` and save the project as `report/AirBI.pbip`. Nobody has clicked through that guide yet.
+The report is built by hand in Power BI Desktop. The map test in `docs/test-map.md` passed. Follow `docs/build-report.md` and save the project as `report/AirBI.pbip`. Ivan has clicked through sections 1 to 7 of that guide.
 
 Two scripts make files for the report. Each needs Node, and `npm ci` in its own folder first:
 
@@ -37,6 +37,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 - The report's pages are Overview, Team record and Goals, in that order. The team filter uses table `Teams`, column `Team`.
 - The main visual has the same rectangle on every page, so that one zoom fits all three: left 376, top 24, width 880, height 495, on a 1280 by 720 page.
 - The report looks like a printed atlas. The look comes from `docs/airbi-theme.json` and the `background-*.png` pictures in `docs/images`. The `mockup-*.png` pictures there are drawings, not screenshots.
+- Power BI's built-in theme sets card styles under `"$id": "default"`, and those win over entries without an ID. Our theme repeats that ID for the cards. After a theme change, Ivan must import the file again.
 - The maps use Power BI's Shape map with our own file, `docs/map/world-cup-teams.topojson`. It needs no key or map service, and it can show England, Scotland, Wales, Northern Ireland and countries that no longer exist. The shapes are from Natural Earth, public domain. The map is drawn at a tenth of its size around 0, 0, because Power BI would otherwise cut Alaska in half. Keep the projection on Mercator.
 - The maps list countries from the table `Places`, which must never be linked to `Teams`. The team filter would hide every other country.
 - The header has no page buttons. The web page changes the pages.
@@ -74,7 +75,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 
 ## Next step
 
-Issue #7: Ivan builds the full report. After sections 1 to 3 of `docs/build-report.md`, check the column types and links in the saved files before he adds the formulas. Then come the final check (#10) and the video (#11). Issue #19 waits until after the video.
+Issue #7: Ivan builds the full report on the branch `issue-7-report`. Sections 1 to 7 of `docs/build-report.md` are done and checked in the saved files. Section 8, the Team record page, is next. Commit after each page. Then come the final check (#10) and the video (#11). Issue #19 waits until after the video.
 
 ## Known problems
 

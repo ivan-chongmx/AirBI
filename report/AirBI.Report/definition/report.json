@@ -11,7 +11,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "AirBI_atlas16649989575866464.json",
+      "name": "AirBI_atlas40804406716124453.json",
       "reportVersionAtImport": {
         "visual": "2.16.0",
         "report": "3.5.0",
@@ -52,8 +52,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "AirBI_atlas16649989575866464.json",
-          "path": "AirBI_atlas16649989575866464.json",
+          "name": "AirBI_atlas40804406716124453.json",
+          "path": "AirBI_atlas40804406716124453.json",
           "type": "CustomTheme"
         },
         {

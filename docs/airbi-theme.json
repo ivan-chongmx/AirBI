@@ -146,6 +146,7 @@
     },
     "lineChart": {
       "*": {
+        "spacing": [{"customizeSpacing": true, "verticalSpacing": 0, "spaceAboveSubtitle": 0, "spaceBelowSubTitle": 2, "spaceAboveDivider": 0, "spaceAbovePlotArea": 2}],
         "title": [
           {
             "show": true,
@@ -167,6 +168,8 @@
         "categoryAxis": [
           {
             "axisType": "Scalar",
+            "start": 1930,
+            "end": 2026,
             "fontFamily": "Arial",
             "fontSize": 10,
             "labelColor": { "solid": { "color": "#C7D2F2" } },
@@ -177,6 +180,7 @@
         "valueAxis": [
           {
             "start": 0,
+            "end": 6,
             "fontFamily": "Arial",
             "fontSize": 10,
             "labelColor": { "solid": { "color": "#C7D2F2" } },
@@ -193,6 +197,7 @@
         "lineStyles": [
           {
             "strokeWidth": 3,
+            "lineChartType": "linear",
             "showMarker": false
           }
         ],
@@ -205,6 +210,8 @@
     },
     "tableEx": {
       "*": {
+        "actionButtonSection": [{"show": false}],
+        "spacing": [{"customizeSpacing": true, "verticalSpacing": 0, "spaceAboveSubtitle": 0, "spaceBelowSubTitle": 2, "spaceAboveDivider": 0, "spaceAbovePlotArea": 2}],
         "title": [
           {
             "show": true,
@@ -261,6 +268,8 @@
     },
     "pivotTable": {
       "*": {
+        "actionButtonSection": [{"show": false}],
+        "spacing": [{"customizeSpacing": true, "verticalSpacing": 0, "spaceAboveSubtitle": 0, "spaceBelowSubTitle": 2, "spaceAboveDivider": 0, "spaceAbovePlotArea": 2}],
         "title": [
           {
             "show": true,
@@ -287,7 +296,7 @@
         ],
         "grid": [
           {
-            "rowPadding": 5,
+            "rowPadding": 4,
             "gridVertical": true,
             "gridVerticalColor": { "solid": { "color": "#EFF2EE" } },
             "gridHorizontal": true,
@@ -373,6 +382,7 @@
     },
     "clusteredColumnChart": {
       "*": {
+        "spacing": [{"customizeSpacing": true, "verticalSpacing": 0, "spaceAboveSubtitle": 0, "spaceBelowSubTitle": 2, "spaceAboveDivider": 0, "spaceAbovePlotArea": 2}],
         "title": [
           {
             "show": true,

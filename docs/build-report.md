@@ -1,6 +1,6 @@
 # Build the World Cup report
 
-**Nobody has clicked through this guide yet.** It was written from Microsoft's documentation in December 2026, when the November 2026 version of Power BI Desktop was current. A menu or button may have a slightly different name on your screen. The expected numbers were calculated from the CSV files. They were not read from Power BI.
+**Sections 1 to 7 have been clicked through. The rest have not.** The guide was written from Microsoft's documentation in December 2026, when the November 2026 version of Power BI Desktop was current. A menu or button may have a slightly different name on your screen. The expected numbers were calculated from the CSV files. They were not read from Power BI.
 
 Steps marked **(not confirmed)** are not described on the Microsoft pages listed at the end. If one doesn't match your screen, send Claude a screenshot.
 
@@ -406,7 +406,7 @@ The numbers should sit side by side. If a number ends in dots, open **Format vis
 
 1. Select **Line chart**. Drag `Tournament` from `TeamMatches` into **X-axis** and `Goals per Match` into **Y-axis**.
 2. Under **Format visual** > **General** > **Title**, type `Goals per match`.
-3. Set Horizontal 24, Vertical 284, Width 304, Height 240.
+3. Set Horizontal 24, Vertical 284, Width 324, Height 240. The chart is wider than the numbers above it, because a narrower one shows only two years on its axis.
 
 ### Map
 
@@ -435,7 +435,7 @@ Three squares in the Pacific Ocean stand for countries that no longer exist. A S
 3. Set Horizontal 24, Vertical 544, Width 1232, Height 156. Set the title to `Tournament by tournament`.
 4. The three names should be on the left, with one column for each year. If they are not, search the format settings for `rows` and turn on **Switch values to rows** **(not confirmed)**.
 5. If a **Total** column shows, turn off both options under **Column subtotals** and **Row subtotals** **(not confirmed)**.
-6. All 23 years should fit without a scroll bar. If they don't, open **Layout** > **Column width**, set **Auto-size behavior** to **Fixed width** and lower **Default width** from 47 to 45. If the names on the left are cut off, drag the right edge of the first column.
+6. All 23 years should fit without a scroll bar. If they don't, open **Layout** > **Column width**, set **Auto-size behavior** to **Fixed width** and lower **Default width** from 47 to 45. If the names on the left are cut off or wrap, drag the line left of `1930` to the right until `Goals per match` fits on one line. Stop at about 135.
 
 Now shade each row, so that high and low years stand out.
 

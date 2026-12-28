@@ -4,10 +4,10 @@
   "position": {
     "x": 470,
     "y": 402,
-    "z": 4001,
+    "z": 5000,
     "height": 24,
     "width": 130,
-    "tabOrder": 4001
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "German DR"
+                    "value": "German DR",
+                    "textStyle": {
+                      "fontSize": "10pt"
+                    }
                   }
                 ]
               }

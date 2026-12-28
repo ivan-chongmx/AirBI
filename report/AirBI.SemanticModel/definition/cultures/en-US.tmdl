@@ -2002,7 +2002,7 @@ cultureInfo en-US
 			          }
 			        },
 			        {
-			          "Per Match": {
+			          "Per match": {
 			            "State": "Suggested",
 			            "Source": {
 			              "Type": "External",

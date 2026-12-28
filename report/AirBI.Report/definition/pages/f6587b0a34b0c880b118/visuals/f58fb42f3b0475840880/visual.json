@@ -4,10 +4,10 @@
   "position": {
     "x": 470,
     "y": 431,
-    "z": 4002,
+    "z": 6000,
     "height": 24,
     "width": 130,
-    "tabOrder": 4002
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Yugoslavia"
+                    "value": "Yugoslavia",
+                    "textStyle": {
+                      "fontSize": "10pt"
+                    }
                   }
                 ]
               }

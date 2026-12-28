@@ -74,7 +74,7 @@
             "projectionEnum": {
               "expr": {
                 "Literal": {
-                  "Value": "'albersUsa'"
+                  "Value": "'mercator'"
                 }
               }
             }
@@ -172,7 +172,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "fb53a7b6ace4ad1a0dac",
+        "name": "46036a565852adbe03e6",
         "field": {
           "Column": {
             "Expression": {

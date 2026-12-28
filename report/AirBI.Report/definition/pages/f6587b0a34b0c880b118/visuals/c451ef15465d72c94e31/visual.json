@@ -56,8 +56,8 @@
                 }
               },
               "queryRef": "TeamMatches.Goals per Match",
-              "nativeQueryRef": "Per Match",
-              "displayName": "Per Match"
+              "nativeQueryRef": "Per match",
+              "displayName": "Per match"
             }
           ]
         }
