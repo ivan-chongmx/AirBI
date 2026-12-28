@@ -1,0 +1,114 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "c451ef15465d72c94e31",
+  "position": {
+    "x": 24,
+    "y": 188,
+    "z": 1000,
+    "height": 80,
+    "width": 304,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TeamMatches"
+                    }
+                  },
+                  "Property": "Matches"
+                }
+              },
+              "queryRef": "TeamMatches.Matches",
+              "nativeQueryRef": "Matches"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TeamMatches"
+                    }
+                  },
+                  "Property": "Goals Scored"
+                }
+              },
+              "queryRef": "TeamMatches.Goals Scored",
+              "nativeQueryRef": "Goals",
+              "displayName": "Goals"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TeamMatches"
+                    }
+                  },
+                  "Property": "Goals per Match"
+                }
+              },
+              "queryRef": "TeamMatches.Goals per Match",
+              "nativeQueryRef": "Per Match",
+              "displayName": "Per Match"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "2955b0ac169a38cbcd43",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "TeamMatches"
+              }
+            },
+            "Property": "Matches"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "87c615c0ce0a20346103",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "TeamMatches"
+              }
+            },
+            "Property": "Goals Scored"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "dbc0f189bdde1ebe2857",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "TeamMatches"
+              }
+            },
+            "Property": "Goals per Match"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

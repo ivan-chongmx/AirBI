@@ -1,0 +1,46 @@
+table Teams
+	lineageTag: fe4a40d4-e88d-4e4c-a001-d96b8a682428
+
+	measure 'Chosen Team' = SELECTEDVALUE(Teams[Team], "All teams")
+		lineageTag: 46ba9f94-1c5a-48fa-a894-e7dc3aab3f16
+
+	column Team
+		dataType: string
+		lineageTag: 05b4f3ad-39bb-483c-b199-c4b8550b1c21
+		summarizeBy: none
+		sourceColumn: Team
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsWinner
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 281004bf-57a5-4a11-b9d2-fb22cff89eae
+		summarizeBy: none
+		sourceColumn: IsWinner
+
+		annotation SummarizationSetBy = Automatic
+
+	column StepOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 893c02ff-e29b-430e-bf2f-1f1a92ae6cbf
+		summarizeBy: sum
+		sourceColumn: StepOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Teams = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Projects\AirBI\data\Teams.csv"),[Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Team", type text}, {"IsWinner", type logical}, {"StepOrder", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

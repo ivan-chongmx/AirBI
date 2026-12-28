@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "AirBI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8c723ae5-1b60-46b0-a7b5-6b4a94fa7ab8"
+  }
+}

@@ -1,0 +1,70 @@
+// Welcome to DAX query view! Learn more about DAX queries at https://aka.ms/dax-queries.
+// Right-click on tables, columns, or measures in the data pane to access quick queries, or ask Copilot for help writing DAX.
+DEFINE
+    // TeamMatches table
+    MEASURE TeamMatches[Matches] = DISTINCTCOUNT(TeamMatches[MatchId])
+    MEASURE TeamMatches[Goals Scored] = SUM(TeamMatches[GoalsFor])
+    MEASURE TeamMatches[Goals per Match] = DIVIDE([Goals Scored], [Matches])
+    MEASURE TeamMatches[Wins] = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Win") + 0)
+    MEASURE TeamMatches[Draws] = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Draw") + 0)
+    MEASURE TeamMatches[Losses] = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Loss") + 0)
+    MEASURE TeamMatches[Win Margin] = MAXX(FILTER(TeamMatches, TeamMatches[Result] = "Win"), TeamMatches[GoalsFor] - TeamMatches[GoalsAgainst])
+    MEASURE TeamMatches[Win Order] = MAXX(FILTER(TeamMatches, TeamMatches[Result] = "Win"), TeamMatches[GoalsFor] - TeamMatches[GoalsAgainst] + INT(TeamMatches[Date]) / 1000000)
+
+    // Goals table
+    MEASURE Goals[All Goals] = COUNTROWS(Goals) + 0
+    MEASURE Goals[Penalties] = CALCULATE([All Goals], Goals[Penalty] = TRUE())
+    MEASURE Goals[Own Goals] = CALCULATE([All Goals], Goals[OwnGoal] = TRUE())
+    MEASURE Goals[Player Goals] = CALCULATE(COUNTROWS(Goals), Goals[OwnGoal] = FALSE())
+    MEASURE Goals[Goals in One Match] = MAXX(VALUES(Goals[MatchId]), [Player Goals])
+    MEASURE Goals[Scorer Order] = IF([Player Goals] > 0, [Player Goals] + MAX(Goals[Tournament]) / 10000 + MAX(Goals[Minute]) / 10000000)
+    MEASURE Goals[Match Order] = IF([Goals in One Match] > 0, [Goals in One Match] + MAX(Goals[Tournament]) / 10000 + MAX(Goals[Minute]) / 10000000)
+
+    // Teams table
+    MEASURE Teams[Chosen Team] = SELECTEDVALUE(Teams[Team], "All teams")
+
+    // Places table
+    MEASURE Places[Place Goals] = CALCULATE([Goals Scored], TREATAS(VALUES(Places[Place]), Teams[Team]))
+    MEASURE Places[Place Balance] =
+    IF(
+        HASONEVALUE(Teams[Team]),
+        CALCULATE([Wins] - [Losses], TREATAS(VALUES(Places[Place]), TeamMatches[Opponent])),
+        CALCULATE([Wins] - [Losses], TREATAS(VALUES(Places[Place]), Teams[Team]))
+    )
+    MEASURE Places[Goals Colour] =
+    VAR PlaceGoals = [Place Goals]
+    RETURN
+    SWITCH(
+        TRUE(),
+        SELECTEDVALUE(Places[Place]) = [Chosen Team], "#1F3FA0",
+        PlaceGoals >= 100, "#4A0E07",
+        PlaceGoals >= 50, "#8E2516",
+        PlaceGoals >= 20, "#B73D28",
+        PlaceGoals >= 1, "#D96F54",
+        "#F7F8F4"
+    )
+    MEASURE Places[Record Colour] =
+    VAR Balance = [Place Balance]
+    RETURN
+    SWITCH(
+        TRUE(),
+        SELECTEDVALUE(Places[Place]) = [Chosen Team], "#1A1F2B",
+        ISBLANK(Balance), "#F7F8F4",
+        Balance > 0, "#1F3FA0",
+        Balance < 0, "#D3402A",
+        "#7C858B"
+    )
+    MEASURE Places[Record Title] = IF(HASONEVALUE(Teams[Team]), [Chosen Team] & " against each opponent", "Each team's own record")
+
+EVALUATE
+ADDCOLUMNS(
+    FILTER(VALUES(Teams[Team]), Teams[Team] IN {"Argentina", "Haiti", "Yugoslavia"}),
+    "Matches", [Matches],
+    "Goals", [Goals Scored],
+    "Wins", [Wins],
+    "Draws", [Draws],
+    "Losses", [Losses],
+    "Blue", COUNTROWS(FILTER(Places, [Record Colour] = "#1F3FA0")) + 0,
+    "Red", COUNTROWS(FILTER(Places, [Record Colour] = "#D3402A")) + 0
+)
+ORDER BY Teams[Team]

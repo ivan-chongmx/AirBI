@@ -1,0 +1,147 @@
+table Goals
+	lineageTag: 8bc1ff44-39b8-4196-abb1-f82fed99591a
+
+	measure 'All Goals' = COUNTROWS(Goals) + 0
+		formatString: #,0
+		lineageTag: 1bd5077b-b364-402c-87d0-f454abac4b17
+
+	measure Penalties = CALCULATE([All Goals], Goals[Penalty] = TRUE())
+		formatString: 0
+		lineageTag: 33d5120a-69be-4b59-9a1c-8166ca9361a6
+
+	measure 'Own Goals' = CALCULATE([All Goals], Goals[OwnGoal] = TRUE())
+		formatString: 0
+		lineageTag: 279be867-7208-4c28-bccb-c15866f72be9
+
+	measure 'Player Goals' = CALCULATE(COUNTROWS(Goals), Goals[OwnGoal] = FALSE())
+		formatString: 0
+		lineageTag: 391521e4-aae7-4809-b218-83a8c329f8b0
+
+	measure 'Goals in One Match' = MAXX(VALUES(Goals[MatchId]), [Player Goals])
+		formatString: 0
+		lineageTag: 7a5cd692-c2c7-4989-bd30-f6bc487f9efb
+
+	measure 'Scorer Order' = IF([Player Goals] > 0, [Player Goals] + MAX(Goals[Tournament]) / 10000 + MAX(Goals[Minute]) / 10000000)
+		lineageTag: 5d6733be-dbc5-4a48-80d7-066674af2026
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Match Order' = IF([Goals in One Match] > 0, [Goals in One Match] + MAX(Goals[Tournament]) / 10000 + MAX(Goals[Minute]) / 10000000)
+		lineageTag: e2e9f91f-648a-42dd-aabe-7bbddd433a2e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MatchId
+		dataType: string
+		lineageTag: 69a1c9e0-2fcc-4aec-aaed-2a357625a738
+		summarizeBy: none
+		sourceColumn: MatchId
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tournament
+		dataType: int64
+		formatString: 0
+		lineageTag: 3207c02d-6ef0-411a-9712-584a60c8939a
+		summarizeBy: none
+		sourceColumn: Tournament
+
+		annotation SummarizationSetBy = User
+
+	column Team
+		dataType: string
+		lineageTag: 6bb99bc7-9e8b-4296-bb78-1246bbd1bfe8
+		summarizeBy: none
+		sourceColumn: Team
+
+		annotation SummarizationSetBy = Automatic
+
+	column Opponent
+		dataType: string
+		lineageTag: 2b35648f-e0fa-44c9-830f-d57fec368744
+		summarizeBy: none
+		sourceColumn: Opponent
+
+		annotation SummarizationSetBy = Automatic
+
+	column Scorer
+		dataType: string
+		lineageTag: e473e532-3175-446c-807b-47215aa1d6da
+		summarizeBy: none
+		sourceColumn: Scorer
+
+		annotation SummarizationSetBy = Automatic
+
+	column Minute
+		dataType: int64
+		formatString: 0
+		lineageTag: 973fdfb2-68d4-4d27-96c6-1b2116cc4e27
+		summarizeBy: sum
+		sourceColumn: Minute
+
+		annotation SummarizationSetBy = Automatic
+
+	column MinuteBand
+		dataType: string
+		lineageTag: b641e536-be63-4bba-aba9-b5985525c57a
+		summarizeBy: none
+		sourceColumn: MinuteBand
+		sortByColumn: MinuteBandOrder
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column MinuteBandOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: d7d21ea3-2d2a-4430-8dda-2879198e5b03
+		summarizeBy: sum
+		sourceColumn: MinuteBandOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column OwnGoal
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 12540e59-8df4-43cb-9c3e-91c396d08ffd
+		summarizeBy: none
+		sourceColumn: OwnGoal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Penalty
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 586ec8bd-8de3-428d-9d1c-cdc6e668062b
+		summarizeBy: none
+		sourceColumn: Penalty
+
+		annotation SummarizationSetBy = Automatic
+
+	column Player = Goals[Scorer] & ", " & Goals[Team]
+		lineageTag: 6742cde7-1efe-4d1c-ad49-02feeeb558df
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Player Match' = Goals[Tournament] & " " & Goals[Scorer] & " v " & Goals[Opponent]
+		lineageTag: 6e1922c8-b6b7-479f-a882-9fe70c49ca11
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Goals = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Projects\AirBI\data\Goals.csv"),[Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"MatchId", type text}, {"Tournament", Int64.Type}, {"Team", type text}, {"Opponent", type text}, {"Scorer", type text}, {"Minute", Int64.Type}, {"MinuteBand", type text}, {"MinuteBandOrder", Int64.Type}, {"OwnGoal", type logical}, {"Penalty", type logical}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

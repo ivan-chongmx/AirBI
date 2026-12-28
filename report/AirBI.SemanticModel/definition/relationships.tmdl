@@ -1,0 +1,8 @@
+relationship AutoDetected_ab30a7d0-8610-4c14-a7b2-c2ab2d4b69fb
+	fromColumn: TeamMatches.Team
+	toColumn: Teams.Team
+
+relationship AutoDetected_dd07a916-eaeb-46ce-b41c-2b209f8d5ef8
+	fromColumn: Goals.Team
+	toColumn: Teams.Team
+
