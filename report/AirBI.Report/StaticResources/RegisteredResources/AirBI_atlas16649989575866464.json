@@ -628,6 +628,11 @@
         ],
         "padding": [
           {
+            "$id": "default",
+            "paddingIndividual": false,
+            "paddingUniform": 0
+          },
+          {
             "top": 0,
             "right": 0,
             "bottom": 0,
@@ -637,21 +642,28 @@
         "outline": [
           {
             "show": false
+          },
+          {
+            "$id": "default",
+            "show": false
           }
         ],
         "divider": [
           {
+            "$id": "default",
             "show": false
           }
         ],
         "layout": [
           {
+            "$id": "default",
             "columnCount": 3,
             "columnPadding": 4
           }
         ],
         "value": [
           {
+            "$id": "default",
             "fontFamily": "Georgia",
             "bold": true,
             "fontSize": 24,
@@ -666,6 +678,7 @@
         ],
         "label": [
           {
+            "$id": "default",
             "show": true,
             "fontFamily": "Georgia",
             "fontSize": 13,
@@ -682,22 +695,40 @@
           {
             "paddingUniform": 0
           }
+        ],
+        "fillCustom": [
+          {
+            "show": false
+          },
+          {
+            "$id": "default",
+            "show": false,
+            "fillColor": {
+              "solid": {
+                "color": "#1F3FA0"
+              }
+            },
+            "transparency": 100
+          }
         ]
       },
       "Team name": {
         "value": [
           {
+            "$id": "default",
             "fontSize": 28,
             "textWrap": true
           }
         ],
         "label": [
           {
+            "$id": "default",
             "show": false
           }
         ],
         "layout": [
           {
+            "$id": "default",
             "columnCount": 1
           }
         ]

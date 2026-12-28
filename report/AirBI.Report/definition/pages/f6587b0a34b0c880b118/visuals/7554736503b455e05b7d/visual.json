@@ -65,7 +65,7 @@
                     "ResourcePackageItem": {
                       "PackageName": "RegisteredResources",
                       "PackageType": 1,
-                      "ItemName": "world-cup-teams6631009467571124.topojson"
+                      "ItemName": "world-cup-teams9480003813613023.topojson"
                     }
                   }
                 }
@@ -152,6 +152,19 @@
             }
           }
         }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "drillFilterOtherVisuals": true
@@ -159,7 +172,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "e68da97e7847db700870",
+        "name": "fb53a7b6ace4ad1a0dac",
         "field": {
           "Column": {
             "Expression": {

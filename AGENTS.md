@@ -37,7 +37,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 - The report's pages are Overview, Team record and Goals, in that order. The team filter uses table `Teams`, column `Team`.
 - The main visual has the same rectangle on every page, so that one zoom fits all three: left 376, top 24, width 880, height 495, on a 1280 by 720 page.
 - The report looks like a printed atlas. The look comes from `docs/airbi-theme.json` and the `background-*.png` pictures in `docs/images`. The `mockup-*.png` pictures there are drawings, not screenshots.
-- The maps use Power BI's Shape map with our own file, `docs/map/world-cup-teams.topojson`. It needs no key or map service, and it can show England, Scotland, Wales, Northern Ireland and countries that no longer exist. The shapes are from Natural Earth, public domain.
+- The maps use Power BI's Shape map with our own file, `docs/map/world-cup-teams.topojson`. It needs no key or map service, and it can show England, Scotland, Wales, Northern Ireland and countries that no longer exist. The shapes are from Natural Earth, public domain. The map is drawn at a tenth of its size around 0, 0, because Power BI would otherwise cut Alaska in half. Keep the projection on Mercator.
 - The maps list countries from the table `Places`, which must never be linked to `Teams`. The team filter would hide every other country.
 - The header has no page buttons. The web page changes the pages.
 - Data is `martj42/international_results` (CC0), cut down to World Cup matches. The source commit is pinned.

@@ -11,7 +11,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "AirBI_atlas41474421312051923.json",
+      "name": "AirBI_atlas16649989575866464.json",
       "reportVersionAtImport": {
         "visual": "2.16.0",
         "report": "3.5.0",
@@ -52,8 +52,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "AirBI_atlas41474421312051923.json",
-          "path": "AirBI_atlas41474421312051923.json",
+          "name": "AirBI_atlas16649989575866464.json",
+          "path": "AirBI_atlas16649989575866464.json",
           "type": "CustomTheme"
         },
         {
@@ -62,8 +62,8 @@
           "type": "Image"
         },
         {
-          "name": "world-cup-teams6631009467571124.topojson",
-          "path": "world-cup-teams6631009467571124.topojson",
+          "name": "world-cup-teams9480003813613023.topojson",
+          "path": "world-cup-teams9480003813613023.topojson",
           "type": "ShapeMap"
         }
       ]

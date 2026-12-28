@@ -424,8 +424,8 @@ The numbers should sit side by side. If a number ends in dots, open **Format vis
 
 Three squares in the Pacific Ocean stand for countries that no longer exist. A Shape map can't write names on its shapes, so add text boxes on top.
 
-1. On the **Insert** ribbon, select **Text box**. Type `Former countries` in bold, size 10. Set Horizontal 404, Vertical 356, Width 150, Height 24.
-2. Add three more text boxes, size 10, Width 130, Height 24, Horizontal 428. Type `Czechoslovakia` at Vertical 380, `German DR` at 413 and `Yugoslavia` at 446.
+1. On the **Insert** ribbon, select **Text box**. Type `Former countries` in bold, size 10. Set Horizontal 448, Vertical 346, Width 150, Height 24.
+2. Add three more text boxes, size 10, Width 130, Height 24, Horizontal 470. Type `Czechoslovakia` at Vertical 372, `German DR` at 402 and `Yugoslavia` at 431.
 3. Drag each one until it lines up with its square. The top square is Czechoslovakia, then German DR, then Yugoslavia. Point at a square to check its name.
 
 ### Table along the bottom

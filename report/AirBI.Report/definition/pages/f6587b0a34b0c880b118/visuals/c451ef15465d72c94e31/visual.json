@@ -64,51 +64,5 @@
       }
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "2955b0ac169a38cbcd43",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "TeamMatches"
-              }
-            },
-            "Property": "Matches"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "87c615c0ce0a20346103",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "TeamMatches"
-              }
-            },
-            "Property": "Goals Scored"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "dbc0f189bdde1ebe2857",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "TeamMatches"
-              }
-            },
-            "Property": "Goals per Match"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

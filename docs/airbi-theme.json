@@ -128,78 +128,20 @@
     },
     "cardVisual": {
       "*": {
-        "title": [
-          {
-            "show": false
-          }
-        ],
-        "padding": [
-          {
-            "top": 0,
-            "right": 0,
-            "bottom": 0,
-            "left": 0
-          }
-        ],
-        "outline": [
-          {
-            "show": false
-          }
-        ],
-        "divider": [
-          {
-            "show": false
-          }
-        ],
-        "layout": [
-          {
-            "columnCount": 3,
-            "columnPadding": 4
-          }
-        ],
-        "value": [
-          {
-            "fontFamily": "Georgia",
-            "bold": true,
-            "fontSize": 24,
-            "fontColor": { "solid": { "color": "#FBFCF8" } },
-            "horizontalAlignment": "left",
-            "labelDisplayUnits": 1
-          }
-        ],
-        "label": [
-          {
-            "show": true,
-            "fontFamily": "Georgia",
-            "fontSize": 13,
-            "fontColor": { "solid": { "color": "#C7D2F2" } },
-            "position": "belowValue",
-            "horizontalAlignment": "left"
-          }
-        ],
-        "cardCalloutArea": [
-          {
-            "paddingUniform": 0
-          }
-        ]
+        "title": [{"show": false}],
+        "padding": [{"$id": "default", "paddingIndividual": false, "paddingUniform": 0}, {"top": 0, "right": 0, "bottom": 0, "left": 0}],
+        "outline": [{"show": false}, {"$id": "default", "show": false}],
+        "divider": [{"$id": "default", "show": false}],
+        "layout": [{"$id": "default", "columnCount": 3, "columnPadding": 4}],
+        "value": [{"$id": "default", "fontFamily": "Georgia", "bold": true, "fontSize": 24, "fontColor": {"solid": {"color": "#FBFCF8"}}, "horizontalAlignment": "left", "labelDisplayUnits": 1}],
+        "label": [{"$id": "default", "show": true, "fontFamily": "Georgia", "fontSize": 13, "fontColor": {"solid": {"color": "#C7D2F2"}}, "position": "belowValue", "horizontalAlignment": "left"}],
+        "cardCalloutArea": [{"paddingUniform": 0}],
+        "fillCustom": [{"show": false}, {"$id": "default", "show": false, "fillColor": {"solid": {"color": "#1F3FA0"}}, "transparency": 100}]
       },
       "Team name": {
-        "value": [
-          {
-            "fontSize": 28,
-            "textWrap": true
-          }
-        ],
-        "label": [
-          {
-            "show": false
-          }
-        ],
-        "layout": [
-          {
-            "columnCount": 1
-          }
-        ]
+        "value": [{"$id": "default", "fontSize": 28, "textWrap": true}],
+        "label": [{"$id": "default", "show": false}],
+        "layout": [{"$id": "default", "columnCount": 1}]
       }
     },
     "lineChart": {
