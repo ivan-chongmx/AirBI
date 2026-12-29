@@ -75,14 +75,14 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 
 ## Next step
 
-Issue #7: the report is built, checked and published to the `AirBI` workspace, and it works on the web page. The pull request from `issue-7-report` waits for Ivan to merge it. Then come the final check (#10) and the video (#11). Issue #19 waits until after the video.
+Issue #11: record the demo video, then put it in the README. The report (#7) is merged. Issue #10 was closed without the formal count. Issue #19 waits until after the video.
 
 ## Known problems
 
 - The page can't click inside the report. It can only send commands through `powerbi-client`.
 - MSAL can't tell when the sign-in window is closed. The page asks the person to select the button again.
 - `npm run build` copies the IDs from `.env.local` into `dist/`. Don't publish that build.
-- Ivan tried the finger Swipes, the Poses and voice, and is happy with them. The 9 out of 10 count and the two-minute test for accidental Commands are still to do in issue #10.
+- Ivan tried the finger Swipes, the Poses and voice, and is happy with them. Nobody counted how often they work or timed a test for accidental Commands, so do not quote a success rate.
 - Ivan tested the full report on the web page on 29 December 2026, and it works.
 - A team slicer on a page combines with the team filter. If they name different teams, the page is empty. A reset doesn't clear the slicer.
 - A team that is not in the report's data is accepted by the filter and may leave the page empty.
