@@ -195,7 +195,7 @@ test("a hidden tab does not join old and new hand positions", () => {
   expect(gestures).toEqual([]);
 });
 
-test("a victory sign zooms in, and a second one zooms out", () => {
+test("a victory sign zooms in, and a second one changes nothing", () => {
   holdVictory(700);
   expect(gestures).toEqual(["Victory sign"]);
   expect(view.zoomed).toBe(true);
@@ -203,6 +203,20 @@ test("a victory sign zooms in, and a second one zooms out", () => {
   holdHand(right, 1300);
   holdVictory(700);
   expect(gestures).toEqual(["Victory sign", "Victory sign"]);
+  expect(view.zoomed).toBe(true);
+});
+
+test("a thumb down zooms out and keeps the team, also when it closes to a fist", async () => {
+  await report.showTeam("Italy");
+  view.zoomed = true;
+  holdPose("Thumb down", 700);
+  holdPose("Closed fist", 1000);
+  holdHand(right, 1500);
+  expect(gestures).toEqual(["Thumb down"]);
+  expect(view.zoomed).toBe(false);
+  expect(report.team).toBe("Italy");
+
+  holdPose("Thumb down", 700);
   expect(view.zoomed).toBe(false);
 });
 

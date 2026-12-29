@@ -164,12 +164,30 @@ summary:focus-visible {
   margin-top: 0.5rem;
 }
 
+#gestures h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+#gestures ul {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#gestures li {
+  display: grid;
+  grid-template-columns: 1.125rem 5.125rem 1fr;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
+
 summary {
   cursor: pointer;
 }
 
 #camera-picture {
-  margin: auto 0 0.5rem;
+  margin: 0 0 0.5rem;
 }
 
 /* People expect to see themselves as in a mirror. */
