@@ -1,0 +1,66 @@
+table Places
+	lineageTag: 3478ebe2-89c1-420c-975f-ff314f4886f1
+
+	measure 'Place Goals' = CALCULATE([Goals Scored], TREATAS(VALUES(Places[Place]), Teams[Team]))
+		formatString: 0
+		lineageTag: c0f1134d-5337-4eaa-9035-a5b95486a639
+
+	measure 'Place Balance' = ```
+			
+			    IF(
+			        HASONEVALUE(Teams[Team]),
+			        CALCULATE([Wins] - [Losses], TREATAS(VALUES(Places[Place]), TeamMatches[Opponent])),
+			        CALCULATE([Wins] - [Losses], TREATAS(VALUES(Places[Place]), Teams[Team]))
+			    )
+			```
+		formatString: 0
+		lineageTag: 61373a1d-02c7-4895-81ac-40af4ed67ee8
+
+	measure 'Goals Colour' = ```
+			
+			    VAR PlaceGoals = [Place Goals]
+			    RETURN
+			    SWITCH(
+			        TRUE(),
+			        SELECTEDVALUE(Places[Place]) = [Chosen Team], "#1F3FA0",
+			        PlaceGoals >= 100, "#4A0E07",
+			        PlaceGoals >= 50, "#8E2516",
+			        PlaceGoals >= 20, "#B73D28",
+			        PlaceGoals >= 1, "#D96F54",
+			        "#F7F8F4"
+			    )
+			```
+		lineageTag: e64c2ac1-a47f-467c-b46d-733c156dc5ab
+
+	measure 'Record Colour' = ```
+			
+			    VAR Balance = [Place Balance]
+			    RETURN
+			    SWITCH(
+			        TRUE(),
+			        SELECTEDVALUE(Places[Place]) = [Chosen Team], "#1A1F2B",
+			        ISBLANK(Balance), "#F7F8F4",
+			        Balance > 0, "#1F3FA0",
+			        Balance < 0, "#D3402A",
+			        "#7C858B"
+			    )
+			```
+		lineageTag: aba7011d-98a3-4004-a0fa-61e8eca764b8
+
+	measure 'Record Title' = IF(HASONEVALUE(Teams[Team]), [Chosen Team] & " against each opponent", "Each team's own record")
+		lineageTag: 7a66cf0b-c9f4-4dbd-9c06-6e72addf7768
+
+	column Place
+		lineageTag: 266c36cf-c16c-4520-ba9e-fba8047a8087
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Place]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Places = calculated
+		mode: import
+		source = SELECTCOLUMNS(Teams, "Place", Teams[Team])
+
+	annotation PBI_Id = 8a82791a2ef3457e9fdeb165e4b6308a
+

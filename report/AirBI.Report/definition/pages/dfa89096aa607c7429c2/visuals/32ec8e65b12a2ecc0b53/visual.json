@@ -1,0 +1,114 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "32ec8e65b12a2ecc0b53",
+  "position": {
+    "x": 24,
+    "y": 188,
+    "z": 1000,
+    "height": 80,
+    "width": 304,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Goals"
+                    }
+                  },
+                  "Property": "All Goals"
+                }
+              },
+              "queryRef": "Goals.All Goals",
+              "nativeQueryRef": "Goals",
+              "displayName": "Goals"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Goals"
+                    }
+                  },
+                  "Property": "Penalties"
+                }
+              },
+              "queryRef": "Goals.Penalties",
+              "nativeQueryRef": "Penalties"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Goals"
+                    }
+                  },
+                  "Property": "Own Goals"
+                }
+              },
+              "queryRef": "Goals.Own Goals",
+              "nativeQueryRef": "Own goals",
+              "displayName": "Own goals"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "7aecc106306b33004a2c",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Goals"
+              }
+            },
+            "Property": "All Goals"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "ea91494a605e410107c6",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Goals"
+              }
+            },
+            "Property": "Penalties"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "71d3b18009894d1b1e20",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Goals"
+              }
+            },
+            "Property": "Own Goals"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

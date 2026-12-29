@@ -4,7 +4,7 @@ import fs from 'fs';
 import {topology} from 'topojson-server';
 import {merge,feature,quantize} from 'topojson-client';
 import {presimplify,simplify,filter,filterWeight} from 'topojson-simplify';
-import {geoArea} from 'd3-geo';
+import {geoArea,geoCentroid} from 'd3-geo';
 
 // Cut the far north and the piece of Russia past 180 degrees, so the map fills its rectangle.
 const N=73,W=-169.5;
@@ -35,10 +35,14 @@ let t=topology({teams:{type:'FeatureCollection',features:feats}});t=presimplify(
 // d3 fills the outside of a ring that winds the wrong way, so fix those.
 const fc=feature(t,t.objects.teams);for(const f of fc.features)for(const p of f.geometry.coordinates)p.forEach((r,i)=>{const a=geoArea({type:'Polygon',coordinates:[r]});if((a>2*Math.PI)!==(i>0))r.reverse()});
 fc.features=fc.features.filter(f=>f.geometry&&f.geometry.coordinates.length);
+// Power BI centres a map on the average position of its land and cuts the world on the far side, which split Alaska.
+// So draw the Mercator map at a tenth of its size around 0,0. No land is then near the cut.
+const K=.1;for(const f of fc.features)f.geometry.coordinates=f.geometry.coordinates.map(p=>p.map(r=>r.map(([x,y])=>[x*K,inv(my(y)*K)])));
 const out=quantize(topology({teams:fc}),2e4);
 const chk=feature(out,out.objects.teams);
 const out_=new URL('world-cup-teams.topojson',import.meta.url);
 const ids=chk.features.map(f=>f.id);// Self-check: every team has exactly one shape, and no shape is inside out.
 const miss=[...T].filter(x=>!ids.includes(x));if(miss.length||new Set(ids).size!==ids.length)throw Error('missing '+miss);
 const bad=chk.features.filter(f=>geoArea(f)>2);if(bad.length)throw Error('winding '+bad.map(f=>f.id));
+const mid=geoCentroid(chk)[0];if(out.bbox[0]<mid-90||out.bbox[2]>mid+90)throw Error('land near the cut');
 fs.writeFileSync(out_,JSON.stringify(out));console.log(ids.length,fs.statSync(out_).size);

@@ -13,6 +13,7 @@ The shapes come from [Natural Earth](https://www.naturalearthdata.com/), the 1:5
 - Czechoslovakia, German DR and Yugoslavia no longer exist. Each is a square in the Pacific Ocean.
 - Cape Verde, Curaçao, Jamaica, Kuwait, Qatar, and Trinidad and Tobago are circles, because their real shapes are too small to see.
 - Antarctica, everything north of 73 degrees and the eastern tip of Russia are cut off, so the map fills its space.
+- The map is a flat Mercator drawing at a tenth of its size, around the point 0, 0. The coordinates are not real longitudes and latitudes. Power BI cuts the world opposite the average position of the land, which split Alaska and moved the squares to the right.
 - Coastlines are simplified. Borders follow Natural Earth's choices and are not a statement about any dispute.
 
 ## Run
@@ -25,4 +26,4 @@ npm ci
 node make-map.mjs
 ```
 
-The script stops with an error if a team has no shape. It prints the number of shapes and the file size, which should be `188 107963`.
+The script stops with an error if a team has no shape or if land is near the place where Power BI cuts the world. It prints the number of shapes and the file size, which should be `188 107998`.

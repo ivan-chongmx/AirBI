@@ -1,0 +1,73 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 610.38305001469359,
+            "y": 0
+          },
+          "nodeIndex": "Goals",
+          "nodeLineageTag": "8bc1ff44-39b8-4196-abb1-f82fed99591a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 23
+          },
+          "nodeIndex": "TeamMatches",
+          "nodeLineageTag": "dae042d9-00e9-4c97-bfab-953d8ab97eb2",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 327.20156119318523,
+            "y": 2.8446979598468118
+          },
+          "nodeIndex": "Teams",
+          "nodeLineageTag": "fe4a40d4-e88d-4e4c-a001-d96b8a682428",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 894.38305001469359,
+            "y": 59.5
+          },
+          "nodeIndex": "Places",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 63.287087723234038,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

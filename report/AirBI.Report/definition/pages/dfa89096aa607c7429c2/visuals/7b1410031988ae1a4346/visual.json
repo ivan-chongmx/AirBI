@@ -1,0 +1,134 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "7b1410031988ae1a4346",
+  "position": {
+    "x": 24,
+    "y": 544,
+    "z": 8002,
+    "height": 156,
+    "width": 1232,
+    "tabOrder": 8002
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Goals"
+                    }
+                  },
+                  "Property": "MinuteBand"
+                }
+              },
+              "queryRef": "Goals.MinuteBand",
+              "nativeQueryRef": "MinuteBand",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Goals"
+                    }
+                  },
+                  "Property": "All Goals"
+                }
+              },
+              "queryRef": "Goals.All Goals",
+              "nativeQueryRef": "All Goals"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Goals"
+                  }
+                },
+                "Property": "MinuteBand"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'When the goals were scored, by minute'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "8b0ffaba3347455300e1",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Goals"
+              }
+            },
+            "Property": "MinuteBand"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "47522e15ee9dce596748",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Goals"
+              }
+            },
+            "Property": "All Goals"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

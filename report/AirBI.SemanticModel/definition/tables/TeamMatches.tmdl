@@ -1,0 +1,134 @@
+table TeamMatches
+	lineageTag: dae042d9-00e9-4c97-bfab-953d8ab97eb2
+
+	measure Matches = DISTINCTCOUNT(TeamMatches[MatchId])
+		formatString: #,0
+		lineageTag: 8e7fbdc9-648b-4a2b-80ff-bb73a4c167cc
+
+	measure 'Goals Scored' = SUM(TeamMatches[GoalsFor])
+		formatString: #,0
+		lineageTag: 81231672-f578-411e-8e76-6142a4a65a64
+
+	measure 'Goals per Match' = DIVIDE([Goals Scored], [Matches])
+		formatString: 0.00
+		lineageTag: 7ea05cba-57e1-4ef8-86c5-538b1aabb41d
+
+	measure Wins = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Win") + 0)
+		formatString: 0
+		lineageTag: 1592da68-78d2-4b3e-a09d-ddf7bb24ddca
+
+	measure Draws = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Draw") + 0)
+		formatString: 0
+		lineageTag: 12f67ba9-8bd0-4e23-91dc-77cde5370f6e
+
+	measure Losses = IF([Matches] > 0, CALCULATE([Matches], TeamMatches[Result] = "Loss") + 0)
+		formatString: 0
+		lineageTag: 18ecda7b-e17f-43e3-bd89-ab8814f2061a
+
+	measure 'Win Margin' = MAXX(FILTER(TeamMatches, TeamMatches[Result] = "Win"), TeamMatches[GoalsFor] - TeamMatches[GoalsAgainst])
+		formatString: 0
+		lineageTag: 57bc996b-d995-4615-9890-e787107af61d
+
+	measure 'Win Order' = MAXX(FILTER(TeamMatches, TeamMatches[Result] = "Win"), TeamMatches[GoalsFor] - TeamMatches[GoalsAgainst] + INT(TeamMatches[Date]) / 1000000)
+		lineageTag: b9b415b9-b2ec-4fff-8068-3329962425f6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MatchId
+		dataType: string
+		lineageTag: d8cce971-8542-44e4-8037-a7dfb7f52e6f
+		summarizeBy: none
+		sourceColumn: MatchId
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tournament
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a194e43-3f34-4451-8aba-a0fc16cccde9
+		summarizeBy: none
+		sourceColumn: Tournament
+
+		annotation SummarizationSetBy = User
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 532fcfe2-37b2-4155-9f89-2a63e378d891
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Team
+		dataType: string
+		lineageTag: 4ffa1de6-6219-487d-afb0-da6496426c50
+		summarizeBy: none
+		sourceColumn: Team
+
+		annotation SummarizationSetBy = Automatic
+
+	column Opponent
+		dataType: string
+		lineageTag: bafcb8c3-6bb8-43ae-9ffb-6b2df94133fe
+		summarizeBy: none
+		sourceColumn: Opponent
+
+		annotation SummarizationSetBy = Automatic
+
+	column GoalsFor
+		dataType: int64
+		formatString: 0
+		lineageTag: 7fac4b6d-24ef-40cd-b5eb-446ebe9e8a5f
+		summarizeBy: sum
+		sourceColumn: GoalsFor
+
+		annotation SummarizationSetBy = Automatic
+
+	column GoalsAgainst
+		dataType: int64
+		formatString: 0
+		lineageTag: 80d381b4-0160-4354-9e55-389572624d2f
+		summarizeBy: sum
+		sourceColumn: GoalsAgainst
+
+		annotation SummarizationSetBy = Automatic
+
+	column Result
+		dataType: string
+		lineageTag: 366c2e80-3a75-4ba9-a028-12386e1c7a5a
+		summarizeBy: none
+		sourceColumn: Result
+
+		annotation SummarizationSetBy = Automatic
+
+	column Shootout
+		dataType: string
+		lineageTag: 7535f85b-eb98-4417-b580-da916446ee09
+		summarizeBy: none
+		sourceColumn: Shootout
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Win Line' = TeamMatches[Tournament] & " " & TeamMatches[Team] & " " & TeamMatches[GoalsFor] & " to " & TeamMatches[GoalsAgainst] & " " & TeamMatches[Opponent]
+		lineageTag: 79c748cd-0c1b-466c-be2c-fea2b5703e92
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TeamMatches = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Projects\AirBI\data\TeamMatches.csv"),[Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"MatchId", type text}, {"Tournament", Int64.Type}, {"Date", type date}, {"Team", type text}, {"Opponent", type text}, {"GoalsFor", Int64.Type}, {"GoalsAgainst", Int64.Type}, {"Result", type text}, {"Shootout", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
