@@ -5,9 +5,9 @@ Control a Power BI report with hand gestures, your voice, or both.
 AirBI is a web page that shows a Power BI report about the FIFA World Cup. Swipe in front of a webcam to change the page, give a victory sign to zoom in on the main chart, or say "show Argentina" to see one team. You can present the report without touching the computer.
 
 <!-- Replace this picture with the demo video when it is recorded. -->
-![Drawing of the report's Overview page, with a world map shaded by goals scored](docs/images/mockup-overview.png)
+![AirBI in the browser. The Power BI report shows Argentina's goals on a world map. Beside it, the webcam picture shows a person pointing up, with the tracked hand points drawn on the hand.](docs/images/airbi-overview-argentina.png)
 
-*This is the design drawing that the Power BI report was built from, with the real numbers. The demo video is coming.*
+*Pointing up chooses the next World Cup winner. The demo video is coming.*
 
 ## Controls
 
@@ -32,6 +32,10 @@ The report covers all 23 men's World Cups from 1930 to 2026: 1,068 matches, 3,02
 | Overview | Which countries score the most, and how have goals per match changed? |
 | Team record | How has a team done against each opponent and in each tournament? |
 | Goals | Who are the top scorers, and when in a match do goals come? |
+
+![The Team record page for Argentina. The map colours each opponent by whether Argentina won or lost more matches against it.](docs/images/airbi-team-record-argentina.png)
+
+*The Team record page for Argentina. Blue means Argentina won more matches against that country, and red means it lost more.*
 
 The Power BI project is in [report/](report), and the cleaned data is in [data/](data).
 
