@@ -168,23 +168,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "46036a565852adbe03e6",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Places"
-              }
-            },
-            "Property": "Place"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }

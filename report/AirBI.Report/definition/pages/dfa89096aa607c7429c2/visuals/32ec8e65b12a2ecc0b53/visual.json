@@ -20,47 +20,95 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "TeamMatches"
+                      "Entity": "Goals"
                     }
                   },
-                  "Property": "Wins"
+                  "Property": "All Goals"
                 }
               },
-              "queryRef": "TeamMatches.Wins",
-              "nativeQueryRef": "Wins"
+              "queryRef": "Goals.All Goals",
+              "nativeQueryRef": "Goals",
+              "displayName": "Goals"
             },
             {
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "TeamMatches"
+                      "Entity": "Goals"
                     }
                   },
-                  "Property": "Draws"
+                  "Property": "Penalties"
                 }
               },
-              "queryRef": "TeamMatches.Draws",
-              "nativeQueryRef": "Draws"
+              "queryRef": "Goals.Penalties",
+              "nativeQueryRef": "Penalties"
             },
             {
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "TeamMatches"
+                      "Entity": "Goals"
                     }
                   },
-                  "Property": "Losses"
+                  "Property": "Own Goals"
                 }
               },
-              "queryRef": "TeamMatches.Losses",
-              "nativeQueryRef": "Losses"
+              "queryRef": "Goals.Own Goals",
+              "nativeQueryRef": "Own goals",
+              "displayName": "Own goals"
             }
           ]
         }
       }
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "7aecc106306b33004a2c",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Goals"
+              }
+            },
+            "Property": "All Goals"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "ea91494a605e410107c6",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Goals"
+              }
+            },
+            "Property": "Penalties"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "71d3b18009894d1b1e20",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Goals"
+              }
+            },
+            "Property": "Own Goals"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

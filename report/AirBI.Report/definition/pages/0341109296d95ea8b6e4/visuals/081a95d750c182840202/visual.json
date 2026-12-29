@@ -62,51 +62,5 @@
       }
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "c43b50c5ce40a49d007b",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "TeamMatches"
-              }
-            },
-            "Property": "Wins"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "450b3210dc0a0c0ecde0",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "TeamMatches"
-              }
-            },
-            "Property": "Draws"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "7d523a5e7d8d5801164c",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "TeamMatches"
-              }
-            },
-            "Property": "Losses"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

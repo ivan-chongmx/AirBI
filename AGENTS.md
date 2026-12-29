@@ -20,7 +20,7 @@ The data needs Python 3.9 or later and no packages. Run these from the repo root
 - `python data/prepare.py` downloads the source, checks it and rewrites the CSV files in `data/`.
 - `python -m unittest discover data` runs the data tests.
 
-The report is built by hand in Power BI Desktop. The map test in `docs/test-map.md` passed. Follow `docs/build-report.md` and save the project as `report/AirBI.pbip`. Ivan has clicked through sections 1 to 8 of that guide.
+The report is built by hand in Power BI Desktop. The map test in `docs/test-map.md` passed. Follow `docs/build-report.md` and save the project as `report/AirBI.pbip`. Ivan has clicked through sections 1 to 9 of that guide.
 
 Two scripts make files for the report. Each needs Node, and `npm ci` in its own folder first:
 
@@ -75,7 +75,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 
 ## Next step
 
-Issue #7: Ivan builds the full report on the branch `issue-7-report`. Sections 1 to 8 of `docs/build-report.md` are done and checked in the saved files. Section 9, the Goals page, is started and is next. Commit after each page. Then come the final check (#10) and the video (#11). Issue #19 waits until after the video.
+Issue #7: Ivan builds the full report on the branch `issue-7-report`. Sections 1 to 9 of `docs/build-report.md` are done and checked in the saved files. Section 10, testing one team on all three pages, is next. Then come the final check (#10) and the video (#11). Issue #19 waits until after the video.
 
 ## Known problems
 

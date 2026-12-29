@@ -484,7 +484,7 @@ Copying the page keeps every position the same.
 2. Select the **Table** visual. Drag `Win Line` and `Win Margin` into **Columns**. Rename them `Match` and `Margin`.
 3. Set Horizontal 24, Vertical 284, Width 304, Height 240. Set the title to `Biggest wins`.
 4. In the **Filters** pane, open `Win Line` under **Filters on this visual**. Set **Filter type** to **Top N**, **Show items** to **Top** and `5`. Drag `Win Order` into **By value**. Select **Apply filter**.
-5. Select the `Margin` heading until the largest is at the top. Hold Shift and select the `Match` heading until the latest year comes first among equal margins **(not confirmed)**.
+5. Select the `Margin` heading until the largest is at the top. Hold Shift and select the `Match` heading until the latest year comes first among equal margins.
 
 **Check with no team chosen.** Wins 830, Draws 238, Losses 830. Wins plus Draws is 1,068, the number of matches. The biggest wins are these:
 

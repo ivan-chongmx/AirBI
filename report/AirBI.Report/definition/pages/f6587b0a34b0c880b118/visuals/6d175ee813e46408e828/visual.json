@@ -257,37 +257,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "10e879bc738a5c709b08",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "TeamMatches"
-              }
-            },
-            "Property": "Tournament"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "359e1f25070ea454163e",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "TeamMatches"
-              }
-            },
-            "Property": "Goals per Match"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

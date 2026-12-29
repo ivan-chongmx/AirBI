@@ -3746,6 +3746,16 @@ cultureInfo en-US
 			            },
 			            "Weight": 0.461
 			          }
+			        },
+			        {
+			          "Player": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
 			        }
 			      ]
 			    },
@@ -3861,6 +3871,16 @@ cultureInfo en-US
 			              "Agent": "Thesaurus"
 			            },
 			            "Weight": 0.461
+			          }
+			        },
+			        {
+			          "Goals": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
 			          }
 			        }
 			      ]
@@ -4327,6 +4347,16 @@ cultureInfo en-US
 			              "Agent": "Thesaurus"
 			            },
 			            "Weight": 0.492
+			          }
+			        },
+			        {
+			          "Goals": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
 			          }
 			        }
 			      ]
@@ -5218,39 +5248,6 @@ cultureInfo en-US
 			    }
 			  },
 			  "Relationships": {
-			    "team_match_has_place_record_colour": {
-			      "Binding": {
-			        "ConceptualEntity": "TeamMatches"
-			      },
-			      "State": "Generated",
-			      "Roles": {
-			        "team_match": {
-			          "Target": {
-			            "Entity": "team_match"
-			          }
-			        },
-			        "place.record_colour": {
-			          "Target": {
-			            "Entity": "place.record_colour"
-			          }
-			        }
-			      },
-			      "Phrasings": [
-			        {
-			          "Attribute": {
-			            "Subject": {
-			              "Role": "team_match"
-			            },
-			            "Object": {
-			              "Role": "place.record_colour"
-			            }
-			          },
-			          "State": "Generated",
-			          "Weight": 0.99,
-			          "ID": "team_matches_have_record_colour"
-			        }
-			      ]
-			    },
 			    "place_has_record_colour": {
 			      "Binding": {
 			        "ConceptualEntity": "Places"
@@ -5789,6 +5786,39 @@ cultureInfo en-US
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "goals_have_player_matches"
+			        },
+			        {
+			          "Verb": {
+			            "Subject": {
+			              "Role": "goal.player_match"
+			            },
+			            "Verbs": [
+			              {
+			                "Play": {
+			                  "State": "Generated"
+			                }
+			              }
+			            ],
+			            "Object": {
+			              "Role": "goal"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.75,
+			          "ID": "player_matches_Play_goals"
+			        },
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "goal.player_match"
+			            },
+			            "Object": {
+			              "Role": "goal"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "player_matches_have_goals"
 			        }
 			      ]
 			    },
@@ -6891,6 +6921,39 @@ cultureInfo en-US
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "teams_are_names_IDs_of_teams"
+			        }
+			      ]
+			    },
+			    "team_match_has_place_record_colour": {
+			      "Binding": {
+			        "ConceptualEntity": "TeamMatches"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "team_match": {
+			          "Target": {
+			            "Entity": "team_match"
+			          }
+			        },
+			        "place.record_colour": {
+			          "Target": {
+			            "Entity": "place.record_colour"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "team_match"
+			            },
+			            "Object": {
+			              "Role": "place.record_colour"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "team_matches_have_record_colour"
 			        }
 			      ]
 			    },

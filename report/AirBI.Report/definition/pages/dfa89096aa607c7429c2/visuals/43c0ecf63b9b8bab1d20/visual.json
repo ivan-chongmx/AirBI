@@ -20,30 +20,30 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "TeamMatches"
+                      "Entity": "Goals"
                     }
                   },
-                  "Property": "Win Line"
+                  "Property": "Player Match"
                 }
               },
-              "queryRef": "TeamMatches.Win Line",
-              "nativeQueryRef": "Match",
-              "displayName": "Match"
+              "queryRef": "Goals.Player Match",
+              "nativeQueryRef": "Player",
+              "displayName": "Player"
             },
             {
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "TeamMatches"
+                      "Entity": "Goals"
                     }
                   },
-                  "Property": "Win Margin"
+                  "Property": "Goals in One Match"
                 }
               },
-              "queryRef": "TeamMatches.Win Margin",
-              "nativeQueryRef": "Margin",
-              "displayName": "Margin"
+              "queryRef": "Goals.Goals in One Match",
+              "nativeQueryRef": "Goals",
+              "displayName": "Goals"
             }
           ]
         }
@@ -55,10 +55,10 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "TeamMatches"
+                    "Entity": "Goals"
                   }
                 },
-                "Property": "Win Margin"
+                "Property": "Goals in One Match"
               }
             },
             "direction": "Descending"
@@ -68,10 +68,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "TeamMatches"
+                    "Entity": "Goals"
                   }
                 },
-                "Property": "Win Line"
+                "Property": "Player Match"
               }
             },
             "direction": "Descending"
@@ -86,7 +86,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Biggest Wins'"
+                  "Value": "'Most goals in one match'"
                 }
               }
             }
@@ -99,15 +99,15 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "b97982e22c78e7da929e",
+        "name": "d1cbe0c97996e0232535",
         "field": {
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "TeamMatches"
+                "Entity": "Goals"
               }
             },
-            "Property": "Win Line"
+            "Property": "Player Match"
           }
         },
         "type": "TopN",
@@ -122,8 +122,8 @@
                     "Version": 2,
                     "From": [
                       {
-                        "Name": "t",
-                        "Entity": "TeamMatches",
+                        "Name": "g",
+                        "Entity": "Goals",
                         "Type": 0
                       }
                     ],
@@ -132,10 +132,10 @@
                         "Column": {
                           "Expression": {
                             "SourceRef": {
-                              "Source": "t"
+                              "Source": "g"
                             }
                           },
-                          "Property": "Win Line"
+                          "Property": "Player Match"
                         },
                         "Name": "field"
                       }
@@ -147,10 +147,10 @@
                           "Measure": {
                             "Expression": {
                               "SourceRef": {
-                                "Source": "t"
+                                "Source": "g"
                               }
                             },
-                            "Property": "Win Order"
+                            "Property": "Match Order"
                           }
                         }
                       }
@@ -162,8 +162,8 @@
               "Type": 2
             },
             {
-              "Name": "t",
-              "Entity": "TeamMatches",
+              "Name": "g",
+              "Entity": "Goals",
               "Type": 0
             }
           ],
@@ -176,10 +176,10 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Source": "t"
+                            "Source": "g"
                           }
                         },
-                        "Property": "Win Line"
+                        "Property": "Player Match"
                       }
                     }
                   ],
@@ -193,6 +193,20 @@
             }
           ]
         }
+      },
+      {
+        "name": "a0f16ffb0465a1099d03",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Goals"
+              }
+            },
+            "Property": "Goals in One Match"
+          }
+        },
+        "type": "Advanced"
       }
     ]
   }

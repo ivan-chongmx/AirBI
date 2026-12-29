@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 284,
-    "z": 7001,
+    "z": 8000,
     "height": 240,
     "width": 304,
-    "tabOrder": 7001
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "tableEx",
@@ -193,20 +193,6 @@
             }
           ]
         }
-      },
-      {
-        "name": "c06f2a6fb025d4bb6aca",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "TeamMatches"
-              }
-            },
-            "Property": "Win Margin"
-          }
-        },
-        "type": "Advanced"
       }
     ]
   }
