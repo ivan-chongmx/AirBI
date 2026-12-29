@@ -20,7 +20,7 @@ The data needs Python 3.9 or later and no packages. Run these from the repo root
 - `python data/prepare.py` downloads the source, checks it and rewrites the CSV files in `data/`.
 - `python -m unittest discover data` runs the data tests.
 
-The report is built by hand in Power BI Desktop. The map test in `docs/test-map.md` passed. Follow `docs/build-report.md` and save the project as `report/AirBI.pbip`. Ivan has clicked through sections 1 to 11 of that guide.
+The report is built by hand in Power BI Desktop. The map test in `docs/test-map.md` passed. Follow `docs/build-report.md` and save the project as `report/AirBI.pbip`. Ivan has clicked through the whole guide.
 
 Two scripts make files for the report. Each needs Node, and `npm ci` in its own folder first:
 
@@ -75,7 +75,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 
 ## Next step
 
-Issue #7: Ivan builds the full report on the branch `issue-7-report`. Sections 1 to 11 of `docs/build-report.md` are done. Section 12, publishing, is next. The published test report is named `AirBI test`, so publishing `AirBI` does not replace it. After publishing, Ivan puts the new report ID in `.env.local`. Then come the final check (#10) and the video (#11). Issue #19 waits until after the video.
+Issue #7: the report is built, checked and published to the `AirBI` workspace, and it works on the web page. The pull request from `issue-7-report` waits for Ivan to merge it. Then come the final check (#10) and the video (#11). Issue #19 waits until after the video.
 
 ## Known problems
 
@@ -83,9 +83,9 @@ Issue #7: Ivan builds the full report on the branch `issue-7-report`. Sections 1
 - MSAL can't tell when the sign-in window is closed. The page asks the person to select the button again.
 - `npm run build` copies the IDs from `.env.local` into `dist/`. Don't publish that build.
 - Ivan tried the finger Swipes, the Poses and voice, and is happy with them. The 9 out of 10 count and the two-minute test for accidental Commands are still to do in issue #10.
-- Ivan tried sign-in, page changes, the zoom, the team filter and the Shape map on the page with a small test report, and they work. Check them again with the full report.
+- Ivan tested the full report on the web page on 29 December 2026, and it works.
 - A team slicer on a page combines with the team filter. If they name different teams, the page is empty. A reset doesn't clear the slicer.
-- A team that is not in the report's data is accepted by the filter and may leave the page empty. The simple test report only has Brazil, Germany, Italy and Argentina.
+- A team that is not in the report's data is accepted by the filter and may leave the page empty.
 - Speech recognition may write a team name as another word, such as "whales" for Wales.
 - Words said while Chrome starts the next speech session after silence are lost.
 - Only one tab can listen at a time. Starting voice in a second tab may stop the first.
