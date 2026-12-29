@@ -45,6 +45,7 @@ test.each([
 test.each([
   ["Victory", 0.9, "Victory sign"],
   ["Victory", 0.4, undefined],
+  ["Thumb_Down", 0.9, "Thumb down"],
   ["Pointing_Up", 0.9, "Point up"],
   ["Closed_Fist", 0.9, "Closed fist"],
   ["Open_Palm", 0.9, undefined],

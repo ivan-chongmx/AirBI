@@ -16,6 +16,7 @@ const palmPoints = [0, 5, 17];
 /** MediaPipe's names for the Poses that AirBI uses. Other shapes, such as an open palm, do nothing. */
 const poses = new Map<string, Pose>([
   ["Victory", "Victory sign"],
+  ["Thumb_Down", "Thumb down"],
   ["Pointing_Up", "Point up"],
   ["Closed_Fist", "Closed fist"],
 ]);

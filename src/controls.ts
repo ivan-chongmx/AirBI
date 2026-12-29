@@ -1,7 +1,7 @@
 import { movePage, nextTeam, type Report } from "./report";
 
 /** The Poses that start a Command, as they are shown on screen. */
-export type Pose = "Victory sign" | "Point up" | "Closed fist";
+export type Pose = "Victory sign" | "Thumb down" | "Point up" | "Closed fist";
 
 /** How the page shows the Report. */
 export interface View {
@@ -84,7 +84,10 @@ export function createControls(
 
   const poseCommands: Record<Pose, () => Promise<void>> = {
     "Victory sign": async () => {
-      view.zoomed = !view.zoomed;
+      view.zoomed = true;
+    },
+    "Thumb down": async () => {
+      view.zoomed = false;
     },
     "Point up": () => nextTeam(report),
     "Closed fist": () => reset(report, view),

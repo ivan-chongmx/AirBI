@@ -16,7 +16,8 @@ AirBI is a web page that shows a Power BI report about the FIFA World Cup, from 
 | Next page | Swipe left | "Next page" |
 | Previous page | Swipe right | "Previous page" |
 | Next World Cup winner | Point up | "Next team" |
-| Zoom in on the main chart, or back out | Victory sign | "Zoom in" / "Zoom out" |
+| Zoom in on the main chart | Victory sign | "Zoom in" |
+| Zoom back out | Thumb down | "Zoom out" |
 | Clear the team and the zoom | Closed fist | "Reset" |
 | Choose any team | None | "Show Argentina", or any of the 86 teams |
 

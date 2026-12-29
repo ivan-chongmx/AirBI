@@ -56,7 +56,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 - Chrome ends a speech session after silence. The page starts the next one, at most once a second. Any error except `no-speech` turns voice off with a message.
 - A Phrase ignores the pause after a Gesture and doesn't start one. If a Gesture and a Phrase come together, both Commands run.
 - The team is a report-level filter on table `Teams`, column `Team`. It is sent with the operation `Replace`, and `All` with no values clears it. `RemoveAll` would also remove other filters saved in the report. Filters are sent one at a time. One without an answer holds up the next for 5 seconds.
-- The zoom is `view.zoomed` in `src/main.ts`. Set it to true or false for zoom in or out, and flip it for the victory sign. It stays the same when the page changes.
+- The zoom is `view.zoomed` in `src/main.ts`. True is zoomed in. The victory sign only zooms in and a thumb down only zooms out. It stays the same when the page changes.
 - The zoom is done in `src/style.css`. The frame changes size around the main chart, which is at 376, 24 and measures 880 by 495 on a 1280 by 720 page. Every report page must use that place and size.
 - The zoom doesn't use `transform: scale()`. In a test with a frame from another site, scaling blurred a canvas drawing and resizing kept it sharp.
 - `@mediapipe/tasks-vision` is fixed at 0.10.35. Versions from 1.0.0 send usage metrics to Google, and their README gives no way to turn that off.
@@ -89,6 +89,7 @@ Issue #11: record the demo video, then put it in the README. The report (#7) is 
 - Speech recognition may write a team name as another word, such as "whales" for Wales.
 - Words said while Chrome starts the next speech session after silence are lost.
 - Only one tab can listen at a time. Starting voice in a second tab may stop the first.
+- A thumb down looks a little like a closed fist. If the camera misreads it, the team is reset too.
 - A hand that rests as a closed fist for half a second counts as a reset.
 - Moving a hand out of view sideways and fast counts as a Swipe.
 - A Swipe now needs less travel than the first version did, so talking with open hands may change the page. Raise `distance` in `src/controls.ts` if it does.
