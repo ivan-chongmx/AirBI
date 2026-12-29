@@ -57,8 +57,18 @@
           "type": "CustomTheme"
         },
         {
+          "name": "background-goals8031307587193115.png",
+          "path": "background-goals8031307587193115.png",
+          "type": "Image"
+        },
+        {
           "name": "background-overview5466716423528308.png",
           "path": "background-overview5466716423528308.png",
+          "type": "Image"
+        },
+        {
+          "name": "background-team-record8652698629809024.png",
+          "path": "background-team-record8652698629809024.png",
           "type": "Image"
         },
         {
@@ -77,5 +87,5 @@
     "useEnhancedTooltips": true,
     "useDefaultAggregateDisplayName": true
   },
-  "linguisticSchemaSyncVersion": 0
+  "linguisticSchemaSyncVersion": 2
 }
