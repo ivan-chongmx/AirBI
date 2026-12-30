@@ -4,7 +4,7 @@ Control a Power BI report with hand gestures, your voice, or both.
 
 AirBI is a web page that shows a Power BI report about the FIFA World Cup. Swipe in front of a webcam to change the page, give a victory sign to zoom in on the main chart, or say "show Argentina" to see one team. You can present the report without touching the computer.
 
-https://github.com/user-attachments/assets/a067fe9e-01b9-4e40-8822-5e87c6ec7b30
+https://github.com/user-attachments/assets/3152304e-6c27-409e-9916-2090f02bfe4d
 
 *A one-minute demo with captions. The player starts muted, so turn on the sound to hear the voice commands.*
 
