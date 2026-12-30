@@ -64,7 +64,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 - `src/models/gesture_recognizer.task` is Google's model (Apache 2.0, licence beside it). It comes from `https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task`. Its SHA-256 is `97952348cf6a6a4915c2ea1496b4b37ebabc50cbbf80571435643c455f2b0482`.
 - Sign-in uses a pop-up window. MSAL version 5 needs `redirect.html` to hold its script and nothing else.
 - The dev server always uses port 5173, because the redirect address in Microsoft Entra names it.
-- The public demo on GitHub Pages is planned after the video.
+- The public demo on GitHub Pages is planned. It is not built yet.
 
 ## Working rules
 
@@ -75,7 +75,7 @@ Two scripts make files for the report. Each needs Node, and `npm ci` in its own 
 
 ## Next step
 
-Issue #11: record the demo video, then put it in the README. The report (#7) is merged. Issue #10 was closed without the formal count. Issue #19 waits until after the video.
+The demo video (#11) is in the README. It is a GitHub attachment, not a file in the repo, and its link must stay alone on its line or GitHub won't show a player. The report (#7) is merged. Issue #10 was closed without the formal count. Next is issue #19, zooming into the chart a person points at, or the public demo on GitHub Pages.
 
 ## Known problems
 
